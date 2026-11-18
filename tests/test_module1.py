@@ -51,7 +51,8 @@ class PairTests(unittest.TestCase):
         return provider
 
     def response(self, results):
-        return io.BytesIO(json.dumps({'response': json.dumps({str(row['petition_id']): {k: v for k, v in row.items() if k != 'petition_id'} for row in results})}).encode())
+        codes = {'same_requested_action': '0', 'related_but_different_action': '1', 'unrelated': '2', 'uncertain': '3'}
+        return io.BytesIO(json.dumps({'response': json.dumps({str(row['petition_id']): codes.get(row['decision'], '9') + ' ' + row['explanation'] for row in results})}).encode())
 
     def test_request_is_text_only_and_missed_reference_not_inserted(self):
         result = [{'petition_id': 4, 'decision': 'uncertain', 'explanation': 'Insufficient detail'}]
@@ -76,7 +77,7 @@ class PairTests(unittest.TestCase):
                 self.assertEqual(error.exception.status, 'invalid_response')
 
     def test_duplicate_json_keys_rejected(self):
-        raw = '{"4":{"decision":"uncertain","explanation":"Unknown"},"4":{"decision":"unrelated","explanation":"Different"}}'
+        raw = '{"4":"3 Unknown","4":"2 Different"}'
         response = io.BytesIO(json.dumps({'response': raw}).encode())
         with patch('urllib.request.OpenerDirector.open', return_value=response):
             with self.assertRaises(PairProviderError) as error:
