@@ -1,0 +1,683 @@
+{
+  "run_date": "2026-11-18",
+  "timezone": "Asia/Tokyo",
+  "ranking": "strict",
+  "snapshot_sha256": "cecc9364038dd0c79b32e637e87f651ac80c780fd41df424bb388c79aecf07f8",
+  "runs": {
+    "pilot-created-full": {
+      "manifest": {
+        "dataset_sha256": "cecc9364038dd0c79b32e637e87f651ac80c780fd41df424bb388c79aecf07f8",
+        "source_snapshot": "petitions_2015.01.01-2026.10.31.json",
+        "corpus_sha256": "52cad2eaf72fb46964ea531dddd1d2fad2071ca66965e25e031e2a2d846d7728",
+        "labels_sha256": "f6ce65cf07383ea427c1317af0eee155f68534dc86285be627de0946b08b193b",
+        "artifacts_version": "recorded-interval-v2",
+        "parser_version": "parliament-reference-v1",
+        "retriever_version": "strict-bm25-v1",
+        "tokenizer_version": "unicode-word-casefold-v1",
+        "code_sha256": "f63f535cd447aec1ad258b6907895efd6f4a959668518b992d0c34be6d7418c7",
+        "configuration": {
+          "time_policy": "created_at",
+          "ranking": "strict",
+          "mode": "full",
+          "top_k": 20,
+          "limit": 1,
+          "seed": 42,
+          "cohort": "reachable",
+          "pair": {
+            "provider": "ollama",
+            "model": "qwen2.5-coder:7b",
+            "url": "http://localhost:11434/api/generate",
+            "timeout_seconds": 180.0,
+            "model_digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+            "schema_version": "pair-v5-concrete-reason-8192ctx",
+            "shortlist_size": 20
+          }
+        },
+        "selected_ids": [
+          246975
+        ],
+        "sampling_population_size": 12443,
+        "coverage": {
+          "numerator": 12443,
+          "denominator": 45169,
+          "value": 0.27547654364719165
+        },
+        "fingerprint": "963852a8ac9f3305c4e17bda546646fc2676f0c0779867c463120813f08d1b9c"
+      },
+      "summary": {
+        "sample": {
+          "recorded": 1,
+          "ranked": 1,
+          "reference_recovery_denominator": 1,
+          "pool_errors": 0,
+          "reachability": {
+            "reachable": 1
+          },
+          "outcomes": {
+            "reference_recovered": 1
+          }
+        },
+        "retrieval": {
+          "mrr@20": {
+            "numerator": 1.0,
+            "denominator": 1,
+            "value": 1.0
+          },
+          "ranking_latency": {
+            "mean_seconds": {
+              "numerator": 0.07253529100000011,
+              "denominator": 1,
+              "value": 0.07253529100000011
+            },
+            "median_seconds": 0.07253529100000011,
+            "max_seconds": 0.07253529100000011
+          },
+          "pool_selection_latency": {
+            "mean_seconds": {
+              "numerator": 0.0085022079999999,
+              "denominator": 1,
+              "value": 0.0085022079999999
+            },
+            "median_seconds": 0.0085022079999999,
+            "max_seconds": 0.0085022079999999
+          },
+          "hit@15": {
+            "numerator": 1,
+            "denominator": 1,
+            "value": 1.0
+          },
+          "micro_known_target_recall@15": {
+            "numerator": 1,
+            "denominator": 4,
+            "value": 0.25
+          },
+          "macro_known_target_recall@15": {
+            "numerator": 0.25,
+            "denominator": 1,
+            "value": 0.25
+          },
+          "hit@20": {
+            "numerator": 1,
+            "denominator": 1,
+            "value": 1.0
+          },
+          "micro_known_target_recall@20": {
+            "numerator": 1,
+            "denominator": 4,
+            "value": 0.25
+          },
+          "macro_known_target_recall@20": {
+            "numerator": 0.25,
+            "denominator": 1,
+            "value": 0.25
+          }
+        },
+        "pair": {
+          "statuses": {
+            "completed": 1
+          },
+          "attempts": 1,
+          "completed": 1,
+          "assessed_reachable_queries": 1,
+          "unassessed_reachable_queries": 0,
+          "end_to_end_reference_recovery": {
+            "numerator": 1,
+            "denominator": 1,
+            "value": 1.0
+          },
+          "confirmed_recovery_share_of_reachable": {
+            "numerator": 1,
+            "denominator": 1,
+            "value": 1.0
+          },
+          "conditional_pair_reference_recovery": {
+            "numerator": 1,
+            "denominator": 1,
+            "value": 1.0
+          },
+          "end_to_end_including_uncertain": {
+            "numerator": 1,
+            "denominator": 1,
+            "value": 1.0
+          },
+          "conditional_including_uncertain": {
+            "numerator": 1,
+            "denominator": 1,
+            "value": 1.0
+          },
+          "uncertainty": {
+            "numerator": 0,
+            "denominator": 1,
+            "value": 0.0
+          },
+          "latency": {
+            "mean_seconds": {
+              "numerator": 25.107067083,
+              "denominator": 1,
+              "value": 25.107067083
+            },
+            "median_seconds": 25.107067083,
+            "max_seconds": 25.107067083
+          },
+          "provider_unavailable": {
+            "numerator": 0,
+            "denominator": 1,
+            "value": 0.0
+          },
+          "invalid_response": {
+            "numerator": 0,
+            "denominator": 1,
+            "value": 0.0
+          },
+          "timeout": {
+            "numerator": 0,
+            "denominator": 1,
+            "value": 0.0
+          }
+        },
+        "coverage": {
+          "numerator": 12443,
+          "denominator": 45169,
+          "value": 0.27547654364719165
+        }
+      },
+      "cited_target_decisions": [
+        {
+          "petition_id": 241418,
+          "decision": "same_requested_action",
+          "rank": 1
+        }
+      ],
+      "final_returned_ids": [
+        241418
+      ]
+    },
+    "pilot-created-retrieval": {
+      "manifest": {
+        "dataset_sha256": "cecc9364038dd0c79b32e637e87f651ac80c780fd41df424bb388c79aecf07f8",
+        "source_snapshot": "petitions_2015.01.01-2026.10.31.json",
+        "corpus_sha256": "52cad2eaf72fb46964ea531dddd1d2fad2071ca66965e25e031e2a2d846d7728",
+        "labels_sha256": "f6ce65cf07383ea427c1317af0eee155f68534dc86285be627de0946b08b193b",
+        "artifacts_version": "recorded-interval-v2",
+        "parser_version": "parliament-reference-v1",
+        "retriever_version": "strict-bm25-v1",
+        "tokenizer_version": "unicode-word-casefold-v1",
+        "code_sha256": "f63f535cd447aec1ad258b6907895efd6f4a959668518b992d0c34be6d7418c7",
+        "configuration": {
+          "time_policy": "created_at",
+          "ranking": "strict",
+          "mode": "retrieval",
+          "top_k": 50,
+          "limit": 40,
+          "seed": 42,
+          "cohort": "reachable",
+          "pair": null
+        },
+        "selected_ids": [
+          246975,
+          625274,
+          325168,
+          319746,
+          251919,
+          643683,
+          651533,
+          249792,
+          333754,
+          722174,
+          250668,
+          557085,
+          643041,
+          591964,
+          568980,
+          643930,
+          571456,
+          723366,
+          564756,
+          595354,
+          658957,
+          625694,
+          559612,
+          656227,
+          595237,
+          333771,
+          737080,
+          555431,
+          314827,
+          317265,
+          248486,
+          610122,
+          572904,
+          551678,
+          315435,
+          724078,
+          333165,
+          308173,
+          122185,
+          621835
+        ],
+        "sampling_population_size": 12443,
+        "coverage": {
+          "numerator": 12443,
+          "denominator": 45169,
+          "value": 0.27547654364719165
+        },
+        "fingerprint": "ff3b041cb8f8d69375aa28495a515e7676391fe32c3f1c120b0abe5c69736b3b"
+      },
+      "summary": {
+        "sample": {
+          "recorded": 40,
+          "ranked": 40,
+          "reference_recovery_denominator": 40,
+          "pool_errors": 0,
+          "reachability": {
+            "reachable": 40
+          },
+          "outcomes": {
+            "reference_retrieved": 36,
+            "retrieval_miss": 4
+          }
+        },
+        "retrieval": {
+          "mrr@20": {
+            "numerator": 21.852020202020203,
+            "denominator": 40,
+            "value": 0.5463005050505051
+          },
+          "ranking_latency": {
+            "mean_seconds": {
+              "numerator": 3.9449342079999994,
+              "denominator": 40,
+              "value": 0.09862335519999998
+            },
+            "median_seconds": 0.07810904149999987,
+            "max_seconds": 0.43371875000000015
+          },
+          "pool_selection_latency": {
+            "mean_seconds": {
+              "numerator": 0.4505258299999986,
+              "denominator": 40,
+              "value": 0.011263145749999964
+            },
+            "median_seconds": 0.008344499499999825,
+            "max_seconds": 0.04478562500000027
+          },
+          "hit@15": {
+            "numerator": 33,
+            "denominator": 40,
+            "value": 0.825
+          },
+          "micro_known_target_recall@15": {
+            "numerator": 41,
+            "denominator": 75,
+            "value": 0.5466666666666666
+          },
+          "macro_known_target_recall@15": {
+            "numerator": 27.78333333333333,
+            "denominator": 40,
+            "value": 0.6945833333333333
+          },
+          "hit@20": {
+            "numerator": 36,
+            "denominator": 40,
+            "value": 0.9
+          },
+          "micro_known_target_recall@20": {
+            "numerator": 46,
+            "denominator": 75,
+            "value": 0.6133333333333333
+          },
+          "macro_known_target_recall@20": {
+            "numerator": 30.98333333333333,
+            "denominator": 40,
+            "value": 0.7745833333333333
+          }
+        },
+        "coverage": {
+          "numerator": 12443,
+          "denominator": 45169,
+          "value": 0.27547654364719165
+        }
+      }
+    },
+    "pilot-rejected-full": {
+      "manifest": {
+        "dataset_sha256": "cecc9364038dd0c79b32e637e87f651ac80c780fd41df424bb388c79aecf07f8",
+        "source_snapshot": "petitions_2015.01.01-2026.10.31.json",
+        "corpus_sha256": "52cad2eaf72fb46964ea531dddd1d2fad2071ca66965e25e031e2a2d846d7728",
+        "labels_sha256": "f6ce65cf07383ea427c1317af0eee155f68534dc86285be627de0946b08b193b",
+        "artifacts_version": "recorded-interval-v2",
+        "parser_version": "parliament-reference-v1",
+        "retriever_version": "strict-bm25-v1",
+        "tokenizer_version": "unicode-word-casefold-v1",
+        "code_sha256": "f63f535cd447aec1ad258b6907895efd6f4a959668518b992d0c34be6d7418c7",
+        "configuration": {
+          "time_policy": "rejected_at",
+          "ranking": "strict",
+          "mode": "full",
+          "top_k": 20,
+          "limit": 1,
+          "seed": 42,
+          "cohort": "reachable",
+          "pair": {
+            "provider": "ollama",
+            "model": "qwen2.5-coder:7b",
+            "url": "http://localhost:11434/api/generate",
+            "timeout_seconds": 180.0,
+            "model_digest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+            "schema_version": "pair-v5-concrete-reason-8192ctx",
+            "shortlist_size": 20
+          }
+        },
+        "selected_ids": [
+          246975
+        ],
+        "sampling_population_size": 19662,
+        "coverage": {
+          "numerator": 19662,
+          "denominator": 45169,
+          "value": 0.43529854546259605
+        },
+        "fingerprint": "24ce571c2f46279acd021430803cb21e99a7e988d05db969192d60f29fb7a7d4"
+      },
+      "summary": {
+        "sample": {
+          "recorded": 1,
+          "ranked": 1,
+          "reference_recovery_denominator": 1,
+          "pool_errors": 0,
+          "reachability": {
+            "reachable": 1
+          },
+          "outcomes": {
+            "reference_recovered": 1
+          }
+        },
+        "retrieval": {
+          "mrr@20": {
+            "numerator": 1.0,
+            "denominator": 1,
+            "value": 1.0
+          },
+          "ranking_latency": {
+            "mean_seconds": {
+              "numerator": 0.11350250000000006,
+              "denominator": 1,
+              "value": 0.11350250000000006
+            },
+            "median_seconds": 0.11350250000000006,
+            "max_seconds": 0.11350250000000006
+          },
+          "pool_selection_latency": {
+            "mean_seconds": {
+              "numerator": 0.00980370900000005,
+              "denominator": 1,
+              "value": 0.00980370900000005
+            },
+            "median_seconds": 0.00980370900000005,
+            "max_seconds": 0.00980370900000005
+          },
+          "hit@15": {
+            "numerator": 1,
+            "denominator": 1,
+            "value": 1.0
+          },
+          "micro_known_target_recall@15": {
+            "numerator": 1,
+            "denominator": 7,
+            "value": 0.14285714285714285
+          },
+          "macro_known_target_recall@15": {
+            "numerator": 0.14285714285714285,
+            "denominator": 1,
+            "value": 0.14285714285714285
+          },
+          "hit@20": {
+            "numerator": 1,
+            "denominator": 1,
+            "value": 1.0
+          },
+          "micro_known_target_recall@20": {
+            "numerator": 2,
+            "denominator": 7,
+            "value": 0.2857142857142857
+          },
+          "macro_known_target_recall@20": {
+            "numerator": 0.2857142857142857,
+            "denominator": 1,
+            "value": 0.2857142857142857
+          }
+        },
+        "pair": {
+          "statuses": {
+            "completed": 1
+          },
+          "attempts": 1,
+          "completed": 1,
+          "assessed_reachable_queries": 1,
+          "unassessed_reachable_queries": 0,
+          "end_to_end_reference_recovery": {
+            "numerator": 1,
+            "denominator": 1,
+            "value": 1.0
+          },
+          "confirmed_recovery_share_of_reachable": {
+            "numerator": 1,
+            "denominator": 1,
+            "value": 1.0
+          },
+          "conditional_pair_reference_recovery": {
+            "numerator": 1,
+            "denominator": 1,
+            "value": 1.0
+          },
+          "end_to_end_including_uncertain": {
+            "numerator": 1,
+            "denominator": 1,
+            "value": 1.0
+          },
+          "conditional_including_uncertain": {
+            "numerator": 1,
+            "denominator": 1,
+            "value": 1.0
+          },
+          "uncertainty": {
+            "numerator": 0,
+            "denominator": 1,
+            "value": 0.0
+          },
+          "latency": {
+            "mean_seconds": {
+              "numerator": 22.018575541,
+              "denominator": 1,
+              "value": 22.018575541
+            },
+            "median_seconds": 22.018575541,
+            "max_seconds": 22.018575541
+          },
+          "provider_unavailable": {
+            "numerator": 0,
+            "denominator": 1,
+            "value": 0.0
+          },
+          "invalid_response": {
+            "numerator": 0,
+            "denominator": 1,
+            "value": 0.0
+          },
+          "timeout": {
+            "numerator": 0,
+            "denominator": 1,
+            "value": 0.0
+          }
+        },
+        "coverage": {
+          "numerator": 19662,
+          "denominator": 45169,
+          "value": 0.43529854546259605
+        }
+      },
+      "cited_target_decisions": [
+        {
+          "petition_id": 241418,
+          "decision": "same_requested_action",
+          "rank": 1
+        },
+        {
+          "petition_id": 250967,
+          "decision": "unrelated",
+          "rank": 20
+        }
+      ],
+      "final_returned_ids": [
+        241418
+      ]
+    },
+    "pilot-rejected-retrieval": {
+      "manifest": {
+        "dataset_sha256": "cecc9364038dd0c79b32e637e87f651ac80c780fd41df424bb388c79aecf07f8",
+        "source_snapshot": "petitions_2015.01.01-2026.10.31.json",
+        "corpus_sha256": "52cad2eaf72fb46964ea531dddd1d2fad2071ca66965e25e031e2a2d846d7728",
+        "labels_sha256": "f6ce65cf07383ea427c1317af0eee155f68534dc86285be627de0946b08b193b",
+        "artifacts_version": "recorded-interval-v2",
+        "parser_version": "parliament-reference-v1",
+        "retriever_version": "strict-bm25-v1",
+        "tokenizer_version": "unicode-word-casefold-v1",
+        "code_sha256": "f63f535cd447aec1ad258b6907895efd6f4a959668518b992d0c34be6d7418c7",
+        "configuration": {
+          "time_policy": "rejected_at",
+          "ranking": "strict",
+          "mode": "retrieval",
+          "top_k": 50,
+          "limit": 40,
+          "seed": 42,
+          "cohort": "reachable",
+          "pair": null
+        },
+        "selected_ids": [
+          246975,
+          625274,
+          583001,
+          325168,
+          144642,
+          319746,
+          251919,
+          183936,
+          643683,
+          651533,
+          249792,
+          333754,
+          722174,
+          250668,
+          557085,
+          643041,
+          591964,
+          568980,
+          762899,
+          573239,
+          312384,
+          643930,
+          571456,
+          723366,
+          564756,
+          595354,
+          609879,
+          658957,
+          614200,
+          625694,
+          559612,
+          656227,
+          595237,
+          333771,
+          572243,
+          652238,
+          737080,
+          555431,
+          638034,
+          314827
+        ],
+        "sampling_population_size": 19662,
+        "coverage": {
+          "numerator": 19662,
+          "denominator": 45169,
+          "value": 0.43529854546259605
+        },
+        "fingerprint": "42a5a77bd0580480c5188c0babeeca4ba9851b8ec90457bf5c9d242df985052d"
+      },
+      "summary": {
+        "sample": {
+          "recorded": 40,
+          "ranked": 40,
+          "reference_recovery_denominator": 40,
+          "pool_errors": 0,
+          "reachability": {
+            "reachable": 40
+          },
+          "outcomes": {
+            "reference_retrieved": 35,
+            "retrieval_miss": 5
+          }
+        },
+        "retrieval": {
+          "mrr@20": {
+            "numerator": 24.181798245614033,
+            "denominator": 40,
+            "value": 0.6045449561403509
+          },
+          "ranking_latency": {
+            "mean_seconds": {
+              "numerator": 4.073400584000001,
+              "denominator": 40,
+              "value": 0.10183501460000002
+            },
+            "median_seconds": 0.09679914550000013,
+            "max_seconds": 0.2240844580000001
+          },
+          "pool_selection_latency": {
+            "mean_seconds": {
+              "numerator": 0.3760468370000001,
+              "denominator": 40,
+              "value": 0.009401170925000002
+            },
+            "median_seconds": 0.00833050000000024,
+            "max_seconds": 0.02932079200000004
+          },
+          "hit@15": {
+            "numerator": 33,
+            "denominator": 40,
+            "value": 0.825
+          },
+          "micro_known_target_recall@15": {
+            "numerator": 46,
+            "denominator": 84,
+            "value": 0.5476190476190477
+          },
+          "macro_known_target_recall@15": {
+            "numerator": 28.238095238095237,
+            "denominator": 40,
+            "value": 0.7059523809523809
+          },
+          "hit@20": {
+            "numerator": 35,
+            "denominator": 40,
+            "value": 0.875
+          },
+          "micro_known_target_recall@20": {
+            "numerator": 51,
+            "denominator": 84,
+            "value": 0.6071428571428571
+          },
+          "macro_known_target_recall@20": {
+            "numerator": 30.607142857142854,
+            "denominator": 40,
+            "value": 0.7651785714285714
+          }
+        },
+        "coverage": {
+          "numerator": 19662,
+          "denominator": 45169,
+          "value": 0.43529854546259605
+        }
+      }
+    }
+  }
+}
