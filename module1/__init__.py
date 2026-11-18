@@ -16,7 +16,7 @@ from typing import Iterable, List, Mapping, Optional, Sequence
 
 TOKENIZER_VERSION = 'unicode-word-casefold-v1'
 RETRIEVER_VERSION = 'strict-bm25-v1'
-PAIR_SCHEMA_VERSION = 'pair-v4-coded-string-8192ctx'
+PAIR_SCHEMA_VERSION = 'pair-v5-concrete-reason-8192ctx'
 DECISIONS = frozenset(('same_requested_action', 'related_but_different_action', 'unrelated', 'uncertain'))
 
 
@@ -213,8 +213,14 @@ class OllamaPairProvider:
                        'Compare requested governmental actions, not just topics. '
                        'Return ONLY a JSON object keyed by every candidate petition ID. '
                        'Each value is one short string: code then a space then a 3-5 word reason. '
-                       'Codes: 0=same_requested_action, 1=related_but_different_action, '
-                       '2=unrelated, 3=uncertain. No extra text. Input:\n')
+                       'Codes: 0=both ask for the same government action; '
+                       '1=connected subject but ask for different actions; '
+                       '2=different subjects and actions; 3=insufficient detail to decide. '
+                       'The reason must name a concrete common action or difference, '
+                       'never repeat a code meaning or category label. '
+                       'Fictitious format example: {"900001":"0 both ban backyard burning",'
+                       '"900002":"2 one funds libraries"}. '
+                       'Use only actual candidate IDs in your answer. Input:\n')
         value_schema = {'type': 'string', 'minLength': 3, 'maxLength': 102}
         schema = {'type': 'object', 'additionalProperties': False,
                   'required': [str(pid) for pid in ids],
@@ -251,8 +257,21 @@ class OllamaPairProvider:
                 if not isinstance(value, str) or not re.fullmatch(r'[0-3] \S(?:.*\S)?', value):
                     raise ValueError('expected decision code and nonblank reason')
                 code, explanation = value.split(' ', 1)
-                if len(explanation.split()) > 8 or len(explanation) > 100:
-                    raise ValueError('invalid explanation (maximum eight words)')
+                normalized_reason = ' '.join(re.findall(r'[^\W_]+', explanation.casefold()))
+                category_only = {'same requested action', 'related but different action', 'unrelated',
+                                 'uncertain', 'same action', 'different action', 'related', 'duplicate',
+                                 'not duplicate', 'same', 'different', 'not related', 'insufficient detail',
+                                 'same government action', 'connected subject', 'different subjects',
+                                 'insufficient detail to decide', 'similar', 'not similar', 'same topic',
+                                 'different topic', 'related topic', 'not sure', 'unknown', 'no match',
+                                 'possible duplicate', 'not a duplicate', 'same actions', 'different actions',
+                                 'related actions', 'unrelated actions', 'similar actions', 'dissimilar actions',
+                                 'same subject', 'different subject', 'same subjects', 'different subjects',
+                                 'related subjects', 'unrelated subjects', 'semantically equivalent',
+                                 'semantically different', 'not equivalent', 'no relation', 'not enough information'}
+                if (not 2 <= len(explanation.split()) <= 8 or len(explanation) > 100
+                        or normalized_reason in category_only):
+                    raise ValueError('reason must give a concrete comparison in two to eight words')
                 decisions = ('same_requested_action', 'related_but_different_action', 'unrelated', 'uncertain')
                 results.append(dict(petition_id=pid, decision=decisions[int(code)], explanation=explanation))
             return results

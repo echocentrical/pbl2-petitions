@@ -55,7 +55,7 @@ class PairTests(unittest.TestCase):
         return io.BytesIO(json.dumps({'response': json.dumps({str(row['petition_id']): codes.get(row['decision'], '9') + ' ' + row['explanation'] for row in results})}).encode())
 
     def test_request_is_text_only_and_missed_reference_not_inserted(self):
-        result = [{'petition_id': 4, 'decision': 'uncertain', 'explanation': 'Insufficient detail'}]
+        result = [{'petition_id': 4, 'decision': 'uncertain', 'explanation': 'Rail funding scope unclear'}]
         with patch('urllib.request.OpenerDirector.open', return_value=self.response(result)) as request:
             self.assertEqual(self.provider().compare(DraftBundle('rail', run_id='pilot'), [Candidate(4, 'train')]), result)
         body = json.loads(request.call_args.args[0].data)
@@ -68,9 +68,13 @@ class PairTests(unittest.TestCase):
         self.assertEqual(set(inputs['candidates'][0]), {'petition_id', 'action', 'background', 'additional_details'})
 
     def test_invalid_ids_and_decisions(self):
-        for result in ([{'petition_id': 9, 'decision': 'unrelated', 'explanation': 'No'}],
-                       [{'petition_id': 4, 'decision': 'yes', 'explanation': 'No'}],
-                       [{'petition_id': 4, 'decision': 'uncertain', 'explanation': 'one two three four five six seven eight nine'}], []):
+        for result in ([{'petition_id': 9, 'decision': 'unrelated', 'explanation': 'Different actions'}],
+                       [{'petition_id': 4, 'decision': 'yes', 'explanation': 'Different actions'}],
+                       [{'petition_id': 4, 'decision': 'uncertain', 'explanation': 'one two three four five six seven eight nine'}],
+                       [{'petition_id': 4, 'decision': 'uncertain', 'explanation': 'same_requested_action'}],
+                       [{'petition_id': 4, 'decision': 'uncertain', 'explanation': 'Related-but-different-action.'}],
+                       [{'petition_id': 4, 'decision': 'uncertain', 'explanation': 'Not a duplicate'}],
+                       [{'petition_id': 4, 'decision': 'uncertain', 'explanation': 'Unclear'}], []):
             with patch('urllib.request.OpenerDirector.open', return_value=self.response(result)):
                 with self.assertRaises(PairProviderError) as error:
                     self.provider().compare(DraftBundle('rail'), [Candidate(4, 'train')])
