@@ -1,0 +1,134 @@
+import io
+import json
+import math
+import socket
+import unittest
+from unittest.mock import patch
+
+from module1 import (BM25Index, Candidate, DraftBundle, OllamaPairProvider,
+                     PairProviderError, query_tokens, select_snapshot_candidates, tokenize)
+
+
+class RetrievalTests(unittest.TestCase):
+    def test_auditable_query_and_ties(self):
+        draft = DraftBundle('CAFÉ_rail rail', 'Fund schools', '', 'secret-run-id')
+        self.assertEqual(query_tokens(draft), ['café', 'rail', 'rail', 'fund', 'schools'])
+        self.assertEqual(tokenize("Don't STOP"), ['don', 't', 'stop'])
+        index = BM25Index([Candidate(8, 'rail'), Candidate(2, 'rail')])
+        self.assertEqual([x.petition_id for x in index.rank(draft)], [2, 8])
+        self.assertEqual(index.rank(DraftBundle('rail')), index.rank(DraftBundle('rail rail')))
+        self.assertEqual(index.rank(DraftBundle('unmatched')), [])
+
+    def test_eligibility_before_limit_and_strict_statistics(self):
+        corpus = [Candidate(1, 'rail'), Candidate(2, 'rail road')]
+        corpus += [Candidate(pid, 'rail') for pid in range(3, 30)]
+        eligible = select_snapshot_candidates(corpus, [1, 2], exclude_id=1)
+        index = BM25Index(eligible)
+        hits = index.rank(DraftBundle('rail'), limit=1)
+        self.assertEqual([x.petition_id for x in hits], [2])
+        self.assertEqual(index.document_count, 1)
+        self.assertEqual(index.document_frequency['rail'], 1)
+        self.assertEqual(index.average_length, 2)
+        self.assertAlmostEqual(hits[0].score, math.log(1 + .5 / 1.5))
+        full_score = next(x.score for x in BM25Index(corpus).rank(DraftBundle('rail'), 100) if x.petition_id == 2)
+        self.assertNotEqual(full_score, hits[0].score)
+
+    def test_text_only_interfaces(self):
+        with self.assertRaises(TypeError):
+            DraftBundle('rail', rejection_details='expected target 123')
+        with self.assertRaises(TypeError):
+            BM25Index([{'petition_id': 1, 'action': 'rail', 'rejection': 'secret'}])
+        with self.assertRaises(TypeError):
+            BM25Index([]).rank({'action': 'rail', 'expected_ids': [1]})
+        with self.assertRaises(ValueError):
+            BM25Index([Candidate(1, 'a'), Candidate(1, 'b')])
+
+
+class PairTests(unittest.TestCase):
+    def provider(self):
+        provider = OllamaPairProvider('local-model')
+        provider.model_digest = lambda: 'a' * 64
+        return provider
+
+    def response(self, results):
+        return io.BytesIO(json.dumps({'response': json.dumps({str(row['petition_id']): {k: v for k, v in row.items() if k != 'petition_id'} for row in results})}).encode())
+
+    def test_request_is_text_only_and_missed_reference_not_inserted(self):
+        result = [{'petition_id': 4, 'decision': 'uncertain', 'explanation': 'Insufficient detail'}]
+        with patch('urllib.request.OpenerDirector.open', return_value=self.response(result)) as request:
+            self.assertEqual(self.provider().compare(DraftBundle('rail', run_id='pilot'), [Candidate(4, 'train')]), result)
+        body = json.loads(request.call_args.args[0].data)
+        self.assertEqual(body['options']['num_ctx'], 8192)
+        self.assertEqual(body['options']['num_predict'], 1200)
+        self.assertEqual(body['format']['required'], ['4'])
+        inputs = json.loads(body['prompt'].split('Input:\n')[1])
+        self.assertEqual(set(inputs['draft']), {'run_id', 'action', 'background', 'additional_details'})
+        self.assertEqual([x['petition_id'] for x in inputs['candidates']], [4])
+        self.assertEqual(set(inputs['candidates'][0]), {'petition_id', 'action', 'background', 'additional_details'})
+
+    def test_invalid_ids_and_decisions(self):
+        for result in ([{'petition_id': 9, 'decision': 'unrelated', 'explanation': 'No'}],
+                       [{'petition_id': 4, 'decision': 'yes', 'explanation': 'No'}],
+                       [{'petition_id': 4, 'decision': 'uncertain', 'explanation': 'one two three four five six seven eight nine'}], []):
+            with patch('urllib.request.OpenerDirector.open', return_value=self.response(result)):
+                with self.assertRaises(PairProviderError) as error:
+                    self.provider().compare(DraftBundle('rail'), [Candidate(4, 'train')])
+                self.assertEqual(error.exception.status, 'invalid_response')
+
+    def test_duplicate_json_keys_rejected(self):
+        raw = '{"4":{"decision":"uncertain","explanation":"Unknown"},"4":{"decision":"unrelated","explanation":"Different"}}'
+        response = io.BytesIO(json.dumps({'response': raw}).encode())
+        with patch('urllib.request.OpenerDirector.open', return_value=response):
+            with self.assertRaises(PairProviderError) as error:
+                self.provider().compare(DraftBundle('rail'), [Candidate(4, 'train')])
+            self.assertEqual(error.exception.status, 'invalid_response')
+
+    def test_failure_states(self):
+        import urllib.error
+        for exception, status in [(socket.timeout('slow'), 'timeout'),
+                                  (urllib.error.URLError('offline'), 'provider_unavailable')]:
+            with patch('urllib.request.OpenerDirector.open', side_effect=exception):
+                with self.assertRaises(PairProviderError) as error:
+                    self.provider().compare(DraftBundle('rail'), [Candidate(4, 'train')])
+                self.assertEqual(error.exception.status, status)
+
+    def test_digest_allowlist_and_changes(self):
+        provider = OllamaPairProvider('safe')
+        def tags(digest='a' * 64, **extra):
+            return io.BytesIO(json.dumps({'models': [dict(name='safe:latest', digest=digest,
+                details={'format': 'gguf'}, **extra)]}).encode())
+        with patch('urllib.request.OpenerDirector.open', return_value=tags()):
+            self.assertEqual(provider.model_digest(), 'a' * 64)
+        with patch('urllib.request.OpenerDirector.open', return_value=tags('b' * 64)):
+            self.assertIsNone(provider.model_digest())
+        with patch('urllib.request.OpenerDirector.open', return_value=tags(remote_host='remote')):
+            self.assertIsNone(OllamaPairProvider('safe').model_digest())
+        with patch('urllib.request.OpenerDirector.open', side_effect=OSError('offline')):
+            provider = OllamaPairProvider('safe')
+            self.assertIsNone(provider.model_digest())
+            with self.assertRaises(PairProviderError) as error:
+                provider.compare(DraftBundle('rail'), [Candidate(4, 'train')])
+            self.assertEqual(error.exception.status, 'provider_unavailable')
+
+    def test_redirect_and_proxy_boundaries(self):
+        import urllib.request
+        from module1 import _NoRedirect
+        provider = OllamaPairProvider('safe')
+        self.assertFalse(any(isinstance(h, urllib.request.ProxyHandler) and h.proxies
+                             for h in provider._opener.handlers))
+        with self.assertRaises(Exception):
+            _NoRedirect().redirect_request(urllib.request.Request(provider.url), None, 302,
+                                          'redirect', {}, 'https://remote.example/')
+
+    def test_local_only(self):
+        for model, url in [('model', 'https://example.com/api/generate'),
+                           ('model:cloud', 'http://localhost:11434/api/generate'),
+                           ('registry/model', 'http://localhost:11434/api/generate'),
+                           ('model', 'http://user@localhost:11434/api/generate'),
+                           ('model', 'http://localhost:11434/api/generate?remote=1')]:
+            with self.assertRaises(ValueError):
+                OllamaPairProvider(model, url)
+
+
+if __name__ == '__main__':
+    unittest.main()
