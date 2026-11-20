@@ -8,12 +8,12 @@ from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from historical_duplicates.__main__ import main
-from historical_duplicates.cases import (PARSER_VERSION, HistoricalCorpus, build_cases, eligibility,
-                                        extract_references, iter_cases, parse_moment, petition_url,
-                                        snapshot_record, stream_records)
-from historical_duplicates.evaluate import StrictPools, run_case, stable_sample, summarize
-from module1 import PairProviderError
+from duplication_checker.checker import PairProviderError
+from duplication_checker.evaluation.__main__ import main
+from duplication_checker.evaluation.cases import (PARSER_VERSION, HistoricalCorpus, build_cases, eligibility,
+                                                  extract_references, iter_cases, petition_url,
+                                                  stream_records)
+from duplication_checker.evaluation.evaluate import StrictPools, run_case, stable_sample, summarize
 
 
 class ReferenceParserTests(unittest.TestCase):
@@ -155,61 +155,6 @@ class CorpusTests(unittest.TestCase):
             self.assertEqual([x['id'] for x in corpus.eligible_documents('2020-01-04T00:00:00Z', 1)], [2])
             self.assertNotIn('rejection', json.dumps(corpus.documents))
             self.assertNotIn('references', json.dumps(corpus.documents))
-
-
-class SnapshotTests(unittest.TestCase):
-    T = parse_moment('2020-06-01')
-
-    def test_states_and_exclusions(self):
-        rows = {
-            1: record(1, opened_at='2020-01-01T00:00:00Z', closed_at='2020-07-01T00:00:00Z'),
-            2: record(2, opened_at='2020-01-01T00:00:00Z', closed_at='2020-06-01T00:00:00Z'),
-            3: record(3, opened_at='2020-06-01T00:00:01Z', closed_at='2020-12-01T00:00:00Z'),
-            4: record(4, rejected_at='2020-02-01T00:00:00Z'),
-            5: record(5, opened_at='2020-01-01T00:00:00Z', rejected_at='2020-05-01T00:00:00Z'),
-            6: record(6, opened_at='2020-01-01T00:00:00Z', rejected_at='2020-09-01T00:00:00Z'),
-            7: record(7, opened_at='2020-01-01T00:00:00Z'),
-            8: record(8, opened_at='2020-01-01T00:00:00Z', closed_at='not a date'),
-        }
-        states = {pid: (snapshot_record(row, self.T) or {}).get('attributes', {}).get('state')
-                  for pid, row in rows.items()}
-        self.assertEqual(states, {1: 'open', 2: 'closed', 3: None, 4: None, 5: None,
-                                  6: 'open', 7: 'open', 8: None})
-
-    def test_later_values_blanked(self):
-        row = record(1, opened_at='2020-01-01T00:00:00Z', closed_at='2020-07-01T00:00:00Z',
-                     updated_at='2021-01-01T00:00:00Z', signature_count=12345, committee_note='later',
-                     response_threshold_reached_at='2020-03-01T00:00:00Z',
-                     government_response_at='2020-08-01T00:00:00Z', government_response={'summary': 'x'},
-                     debate_scheduled_on='2020-05-31', scheduled_debate_date='2020-09-01',
-                     debate_outcome_at=None, debate={'overview': 'no outcome date'})
-        attrs = snapshot_record(row, self.T)['attributes']
-        for key in ('closed_at', 'updated_at', 'signature_count', 'committee_note',
-                    'government_response_at', 'government_response', 'debate', 'rejected_at'):
-            self.assertIsNone(attrs[key], key)
-        self.assertEqual(attrs['response_threshold_reached_at'], '2020-03-01T00:00:00Z')
-        self.assertEqual(attrs['scheduled_debate_date'], '2020-09-01')
-        self.assertEqual(attrs['action'], 'Original draft 1')
-        self.assertEqual(row['attributes']['signature_count'], 12345)
-        closed = record(2, opened_at='2020-01-01T00:00:00Z', closed_at='2020-05-01T00:00:00Z', signature_count=7)
-        self.assertEqual(snapshot_record(closed, self.T)['attributes']['signature_count'], 7)
-
-    def test_cli_writes_export_format(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            rows = [record(1, opened_at='2020-01-01T00:00:00Z'), record(2, rejected_at='2020-02-01T00:00:00Z'),
-                    record(3, opened_at='2020-01-01T00:00:00Z', closed_at='2020-03-01T00:00:00Z')]
-            (root / 'export.json').write_text(json.dumps(rows), encoding='utf-8')
-            with redirect_stdout(StringIO()) as out:
-                main(['snapshot', '--dataset', str(root / 'export.json'), '--at', '2020-06-01',
-                      '--output', str(root / 'snap' / 'at.json')])
-            written = json.loads((root / 'snap' / 'at.json').read_text(encoding='utf-8'))
-            self.assertEqual([(r['id'], r['attributes']['state']) for r in written], [(1, 'open'), (3, 'closed')])
-            self.assertIn('1 open and 1 closed', out.getvalue())
-            with redirect_stdout(StringIO()):
-                main(['snapshot', '--dataset', str(root / 'export.json'), '--at', '2019-01-01',
-                      '--output', str(root / 'empty.json')])
-            self.assertEqual(json.loads((root / 'empty.json').read_text(encoding='utf-8')), [])
 
 
 class EvaluationTests(unittest.TestCase):

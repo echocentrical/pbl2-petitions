@@ -5,8 +5,8 @@ import socket
 import unittest
 from unittest.mock import patch
 
-from module1 import (BM25Index, Candidate, DraftBundle, OllamaPairProvider,
-                     PairProviderError, query_tokens, select_snapshot_candidates, tokenize)
+from duplication_checker.checker import (BM25Index, Candidate, DraftBundle, OllamaPairProvider,
+                                PairProviderError, query_tokens, select_snapshot_candidates, tokenize)
 
 
 class RetrievalTests(unittest.TestCase):
@@ -117,7 +117,7 @@ class PairTests(unittest.TestCase):
 
     def test_redirect_and_proxy_boundaries(self):
         import urllib.request
-        from module1 import _NoRedirect
+        from duplication_checker.checker import _NoRedirect
         provider = OllamaPairProvider('safe')
         self.assertFalse(any(isinstance(h, urllib.request.ProxyHandler) and h.proxies
                              for h in provider._opener.handlers))

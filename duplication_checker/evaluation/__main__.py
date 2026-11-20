@@ -3,17 +3,17 @@
 import argparse
 from pathlib import Path
 
-from .cases import build_cases, parse_moment, write_snapshot
+from .cases import build_cases
 from .evaluate import POLICIES, evaluate
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="python3 -m historical_duplicates")
+    parser = argparse.ArgumentParser(prog="python3 -m duplication_checker.evaluation")
     commands = parser.add_subparsers(dest="command", required=True)
     build = commands.add_parser("build-cases", help="Audit an export and build separate local inputs.")
     build.add_argument("--dataset", required=True, type=Path)
     build.add_argument("--output", required=True, type=Path)
-    run = commands.add_parser("evaluate-duplicates", help="Rank a historical sample with Module 1.")
+    run = commands.add_parser("evaluate-duplicates", help="Rank a historical sample with the duplicate checker.")
     run.add_argument("--cases", required=True, type=Path)
     run.add_argument("--output", required=True, type=Path)
     run.add_argument("--time-policy", required=True, choices=POLICIES)
@@ -29,11 +29,6 @@ def main(argv=None):
     run.add_argument("--timeout", type=float, default=90, help="Timeout per Ollama request in seconds.")
     run.add_argument("--retry-provider-errors", action="store_true",
                      help="Retry unavailable, invalid or timed out pair responses on resume.")
-    snapshot = commands.add_parser(
-        "snapshot", help="Write the petitions open or closed at one time, in the export's format.")
-    snapshot.add_argument("--dataset", required=True, type=Path)
-    snapshot.add_argument("--at", required=True, help="UTC date (YYYY-MM-DD) or ISO timestamp with offset.")
-    snapshot.add_argument("--output", required=True, type=Path)
     args = parser.parse_args(argv)
 
     try:
@@ -41,15 +36,6 @@ def main(argv=None):
             audit = build_cases(args.dataset, args.output)
             print(f"Audited {audit['counts']['records']} petitions from {audit['dataset_sha256']}")
             print(f"Audit written to {args.output / 'audit.json'}")
-        elif args.command == "snapshot":
-            t = parse_moment(args.at)
-            if t is None:
-                parser.error("--at must be YYYY-MM-DD or an ISO timestamp with an offset")
-            if args.output.resolve() == args.dataset.resolve():
-                parser.error("--output must differ from --dataset")
-            counts = write_snapshot(args.dataset, t, args.output)
-            print(f"Wrote {counts['open']} open and {counts['closed']} closed petitions "
-                  f"as of {t.isoformat()} to {args.output}")
         else:
             if args.limit is None:
                 args.limit = 5 if args.mode == "full" else 50

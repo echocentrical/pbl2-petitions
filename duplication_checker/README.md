@@ -1,41 +1,45 @@
-# Historical petition duplicate evaluation
+# Duplication checker
+
+Finds open petitions that ask for the same thing as a draft. [checker.py](checker.py) ranks open petitions by shared words (BM25) and can optionally ask a local Ollama model to judge the top 20. [evaluation/](evaluation/) scores the checker against petitions staff rejected as duplicates. Tests are in [tests/](tests/). The [pilot manifest](pilot-manifest.json) records the pilot runs below.
+
+The rest of this page describes the historical evaluation.
 
 The evaluator measures whether the checker recovers Parliament petition IDs cited by staff in duplicate rejections. Creation time is the primary test. Moderation time is a separate reconstruction of what staff could have seen. A comment link is evidence of an administrative reference. The export cannot establish whether the cited list exhausts the possible same-action duplicates.
 
 ## Run it
 
-From the `Marvel` worktree, use Python 3.9 or later. The retrieval path uses the standard library. The pair path requires a running local Ollama server with an installed GGUF model.
+From the repository root, use Python 3.9 or later. The retrieval path uses the standard library. The pair path requires a running local Ollama server with an installed GGUF model.
 
 ```sh
-python3 -m historical_duplicates build-cases \
+python3 -m duplication_checker.evaluation build-cases \
   --dataset dataset/petitions_2015.01.01-2026.10.31.json --output .evaluation/cases
 
-python3 -m historical_duplicates evaluate-duplicates --cases .evaluation/cases \
+python3 -m duplication_checker.evaluation evaluate-duplicates --cases .evaluation/cases \
   --output .evaluation/pilot-created-retrieval --time-policy created_at \
   --ranking strict --mode retrieval --top-k 50 --limit 40 --seed 42
 
-python3 -m historical_duplicates evaluate-duplicates --cases .evaluation/cases \
+python3 -m duplication_checker.evaluation evaluate-duplicates --cases .evaluation/cases \
   --output .evaluation/pilot-rejected-retrieval --time-policy rejected_at \
   --ranking strict --mode retrieval --top-k 50 --limit 40 --seed 42
 
-python3 -m historical_duplicates evaluate-duplicates --cases .evaluation/cases \
+python3 -m duplication_checker.evaluation evaluate-duplicates --cases .evaluation/cases \
   --output .evaluation/pilot-created-full --time-policy created_at \
   --ranking strict --mode full --top-k 20 --limit 1 --seed 42 \
   --model qwen2.5-coder:7b --timeout 180
 
-python3 -m historical_duplicates evaluate-duplicates --cases .evaluation/cases \
+python3 -m duplication_checker.evaluation evaluate-duplicates --cases .evaluation/cases \
   --output .evaluation/pilot-rejected-full --time-policy rejected_at \
   --ranking strict --mode full --top-k 20 --limit 1 --seed 42 \
   --model qwen2.5-coder:7b --timeout 180
 
-python3 -m unittest discover -s tests -v
+python3 -m unittest discover -v
 ```
 
 For a larger retrieval run, choose a new output directory, set `--limit 200`, and repeat for each policy. For a larger pair run, choose a new directory and set an explicit small `--limit`. The CLI defaults to 50 retrieval queries or five full queries, with one worker and up to four via `--workers`. The full mode always compares at most 20 retrieved candidates. `--top-k 50` adds diagnostic ranks to the local report. The default cohort samples reference-reachable cases. `--cohort all` samples from all duplicate rejections and reports reachable results with their own denominators.
 
 Reissue the same command to resume from per-case checkpoints. Use `--retry-provider-errors` to retry timeout, unavailable, or invalid-response checkpoints with the same pinned model. Use a new output directory if the source artifacts, sample, code, or model identity changes. The run manifest records hashes for the dataset, corpus, labels, and evaluator code, plus sampling and model configuration. Each checkpoint also fingerprints the as-of time, draft, and eligible candidate content. Let a `build-cases` invocation finish before launching evaluations against its outputs.
 
-Each run writes `report.html`, `summary.json`, `manifest.json`, `results.jsonl`, and individual `checkpoints/<query-id>.json`. The report includes linked query and candidate IDs, rank, evidence status, and pair decisions. The separately built `corpus.jsonl` contains source text and dates, and `labels.jsonl` contains evaluator evidence and eligibility statuses. Open `audit.json` for snapshot-level details. The [committed pilot manifest](historical-pilot-manifest.json) records the selected IDs, configuration, metrics, and original run fingerprints. It records the snapshot filename so the absolute local path stays in the local run manifests.
+Each run writes `report.html`, `summary.json`, `manifest.json`, `results.jsonl`, and individual `checkpoints/<query-id>.json`. The report includes linked query and candidate IDs, rank, evidence status, and pair decisions. The separately built `corpus.jsonl` contains source text and dates, and `labels.jsonl` contains evaluator evidence and eligibility statuses. Open `audit.json` for snapshot-level details. The [committed pilot manifest](pilot-manifest.json) records the selected IDs, configuration, metrics, and original run fingerprints. It records the snapshot filename so the absolute local path stays in the local run manifests.
 
 ## Export and reference audit
 
@@ -60,13 +64,13 @@ The parser extracts HTTP(S) URLs, unescapes entities, strips trailing prose punc
 
 Positive links require same/similar wording or an explicit sign recommendation in the preceding span. A list can inherit its recommendation wording. Links introduced as informational, uncertain, or merely helpful, and links with no explicit wording, enter review. The heuristic can miss genuine references in terse or unusual comments and can misread mixed phrasing. The three provided examples were re-read from the export and resolved locally. All three cited targets lack a recorded stop and remain unknown under both strict policies. [783344 → 766448 query](https://petition.parliament.uk/petitions/783344) · [766448 target](https://petition.parliament.uk/petitions/766448) · [782110 → 772191 query](https://petition.parliament.uk/petitions/782110) · [772191 target](https://petition.parliament.uk/petitions/772191) · [782064 → 778218 query](https://petition.parliament.uk/petitions/782064) · [778218 target](https://petition.parliament.uk/petitions/778218)
 
-## Historical eligibility and Module 1
+## Historical eligibility and the checker
 
 - **Creation time, primary.** `t = query.created_at` approximates drafting or submission. The export does not record the precise author-edit timestamp.
 - **Moderation time, secondary.** `t = query.rejected_at` reconstructs the lookup opportunity at the rejection decision.
 - All times use UTC. A candidate must have text and a recorded interval with `opened_at <= t < min(recorded closed_at, recorded rejected_at)`. The stop instant is exclusive. The query itself is excluded. Missing opening or stopping evidence and contradictory intervals are unknown where the available dates cannot establish ineligibility. Current state is used only in the audit.
 - The audit found 2,226 opened records without a stop, zero records without draft text, and zero contradictory recorded intervals. The most recent opening and rejection were October 30, 2026 UTC. The most recent update was November 2, 2026 at 04:37:50 UTC. These are record maxima. They do not establish when the export finished or confirm that an individual petition stayed open. The evaluator uses recorded stops and makes no date imputation from the filename, nominal petition lifespan, or Parliament transitions. Unrecorded early closure, transition events, and historical text revisions may affect this reconstruction.
-- The application was absent from both branches. The new `module1` package provides the shared `DraftBundle`, `Candidate`, `BM25Index`, snapshot-selection helper, and local `OllamaPairProvider`. A current snapshot caller can supply its eligible IDs through `select_snapshot_candidates`. The historical CLI builds its pool from recorded intervals and calls the same index and provider. Only the original three text fields and innocuous run ID enter the pair draft. Candidate inputs contain IDs and the original text fields. The corpus selector alone reads dates. The evaluator alone reads comments, reference IDs, and eligibility labels.
+- The application was absent from both branches. [checker.py](checker.py) provides the shared `DraftBundle`, `Candidate`, `BM25Index`, snapshot-selection helper, and local `OllamaPairProvider`. A current snapshot caller can supply its eligible IDs through `select_snapshot_candidates`. The historical CLI builds its pool from recorded intervals and calls the same index and provider. Only the original three text fields and innocuous run ID enter the pair draft. Candidate inputs contain IDs and the original text fields. The corpus selector alone reads dates. The evaluator alone reads comments, reference IDs, and eligibility labels.
 - Each BM25 index is built over the exact historically eligible documents before ranking. Document counts, frequencies, and average length are calculated inside that index. The in-memory LRU is limited to four distinct eligible ID sets. Okapi BM25 uses `k1=1.2` and `b=0.75`. The query uses distinct case-folded Unicode alphanumeric words across action, background, and additional details. Candidate terms use the same tokenizer. Positive scores rank descending with ascending numeric petition ID as the tie-break. Only strict ranking is implemented.
 
 | Exclusive cohort across 45,169 duplicate rejections | Creation time | Moderation time |
@@ -121,6 +125,6 @@ Both policies selected query 246975. The creation-time run recovered 241418 at r
 
 ## Verification and next experiments
 
-All 29 tests pass. The unit suite covers modern and archived URL forms, HTML entities, mixed wording, local resolution, missing dates, opening and closing boundaries, self-exclusion, strict statistics, text-only inference inputs, missed-target isolation, Ollama response validation, resume and invalidation, stable sampling, and hand-calculated reference metrics.
+All 29 tests in this module pass. The unit suite covers modern and archived URL forms, HTML entities, mixed wording, local resolution, missing dates, opening and closing boundaries, self-exclusion, strict statistics, text-only inference inputs, missed-target isolation, Ollama response validation, resume and invalidation, stable sampling, and hand-calculated reference metrics.
 
 Expand the retrieval pilot using the scaling command above. For a direct timing-policy comparison, evaluate a common sample with a target reachable under both policies. Review a stratified sample of bare links, mixed comments, and unlinked model returns independently. If future work tunes thresholds or trains a checker, split by campaign or cited target where possible and keep held-out cases untouched.

@@ -13,9 +13,7 @@ from pathlib import Path
 from statistics import median
 from threading import Lock
 
-import module1
-from module1 import BM25Index, Candidate, DraftBundle, OllamaPairProvider, PairProviderError
-
+from .. import checker
 from .cases import FIELDS, HistoricalCorpus, iter_cases, petition_url
 
 
@@ -264,7 +262,7 @@ def file_hash(path):
 
 
 def source_hash():
-    paths = sorted(Path(__file__).parent.glob("*.py")) + [Path(module1.__file__)]
+    paths = sorted(Path(__file__).parent.glob("*.py")) + [Path(checker.__file__)]
     return json_hash([(path.name, file_hash(path)) for path in paths])
 
 
@@ -324,14 +322,15 @@ class StrictPools:
     def select(self, t, query_id):
         documents = sorted(self.corpus.eligible_documents(t, query_id),
                            key=lambda doc: doc["id"])
-        return {doc["id"]: Candidate(doc["id"], **original_text(doc)) for doc in documents}
+        return {doc["id"]: checker.Candidate(doc["id"], **original_text(doc))
+                for doc in documents}
 
     def rank(self, candidates, draft, limit):
         key = tuple(candidates)
         with self.lock:
             index = self.indexes.get(key)
             if index is None:
-                index = BM25Index(candidates.values())
+                index = checker.BM25Index(candidates.values())
                 self.indexes[key] = index
                 if len(self.indexes) > self.cache_size:
                     self.indexes.popitem(last=False)
@@ -347,10 +346,12 @@ def _compare(result, provider, draft, candidates, model_digest):
     started = time.monotonic()
     try:
         if model_digest is None:
-            raise PairProviderError("provider_unavailable", "No pinned local model was available when the run started")
+            raise checker.PairProviderError(
+                "provider_unavailable", "No pinned local model was available when the run started"
+            )
         outputs = provider.compare(draft, candidates)
         result.update(pair_status="completed", pair_outputs=outputs)
-    except PairProviderError as error:
+    except checker.PairProviderError as error:
         result.update(pair_status=error.status, pair_error=str(error))
     finally:
         result["timings_seconds"]["pair"] = time.monotonic() - started
@@ -382,7 +383,9 @@ def run_case(case, position, pools, manifest, provider, checkpoint, retry_errors
     policy = config["time_policy"]
     evidence = case["policies"][policy]
     t = evidence["t"]
-    draft = DraftBundle(run_id=f"evaluation-{position}", **original_text(pools.corpus.documents[query_id]))
+    draft = checker.DraftBundle(
+        run_id=f"evaluation-{position}", **original_text(pools.corpus.documents[query_id])
+    )
     candidates = pools.select(t, query_id)
     expected = set(evidence["eligible_reference_ids"])
     pool_time = time.monotonic() - started
@@ -469,10 +472,10 @@ def evaluate(args):
     provider = None
     pair_config = None
     if args.mode == "full":
-        provider = OllamaPairProvider(args.model, url=args.ollama_url, timeout=args.timeout)
+        provider = checker.OllamaPairProvider(args.model, url=args.ollama_url, timeout=args.timeout)
         pair_config = {"provider": "ollama", "model": provider.model, "url": provider.url,
                        "timeout_seconds": provider.timeout, "model_digest": provider.model_digest(),
-                       "schema_version": module1.PAIR_SCHEMA_VERSION, "shortlist_size": PAIR_TOP_K}
+                       "schema_version": checker.PAIR_SCHEMA_VERSION, "shortlist_size": PAIR_TOP_K}
     configuration = {
         "time_policy": args.time_policy, "ranking": args.ranking, "mode": args.mode,
         "top_k": args.top_k, "limit": args.limit, "seed": args.seed, "cohort": args.cohort,
@@ -485,8 +488,8 @@ def evaluate(args):
         "labels_sha256": file_hash(directory / "labels.jsonl"),
         "artifacts_version": audit["version"],
         "parser_version": audit["parser_version"],
-        "retriever_version": module1.RETRIEVER_VERSION,
-        "tokenizer_version": module1.TOKENIZER_VERSION,
+        "retriever_version": checker.RETRIEVER_VERSION,
+        "tokenizer_version": checker.TOKENIZER_VERSION,
         "code_sha256": source_hash(),
         "configuration": configuration,
         "selected_ids": [case["query_id"] for case in cases],
