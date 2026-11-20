@@ -1,22 +1,249 @@
-"""Run a checkpointed evaluation against the shared application checker."""
+"""Run a checkpointed evaluation against the shared application checker,
+compute reference-recovery metrics, and write a local HTML report."""
 
 import hashlib
 import json
 import os
 import tempfile
 import time
-from collections import OrderedDict
+from collections import Counter, OrderedDict
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from html import escape
 from pathlib import Path
+from statistics import median
 from threading import Lock
 
 import module1
 from module1 import BM25Index, Candidate, DraftBundle, OllamaPairProvider, PairProviderError
 
-from .corpus import FIELDS, HistoricalCorpus, iter_cases
-from .labels import petition_url
-from .metrics import fraction, summarize
-from .report import render_report
+from .cases import FIELDS, HistoricalCorpus, iter_cases, petition_url
+
+
+def fraction(numerator, denominator):
+    return {
+        "numerator": numerator,
+        "denominator": denominator,
+        "value": numerator / denominator if denominator else None,
+    }
+
+
+def _latency(results, field):
+    timings = [row["timings_seconds"][field] for row in results
+               if field in row["timings_seconds"]]
+    return {
+        "mean_seconds": fraction(sum(timings), len(timings)),
+        "median_seconds": median(timings) if timings else None,
+        "max_seconds": max(timings) if timings else None,
+    }
+
+
+def summarize(results, mode):
+    ranked = [row for row in results if row["retrieval_status"] == "completed"]
+    reachable = [row for row in ranked if row["eligible_reference_ids"]]
+    reference_count = sum(len(row["eligible_reference_ids"]) for row in reachable)
+    metrics = {
+        "sample": {
+            "recorded": len(results),
+            "ranked": len(ranked),
+            "reference_recovery_denominator": len(reachable),
+            "pool_errors": sum(row["retrieval_status"] == "pool_error" for row in results),
+            "reachability": dict(Counter(row["reachability"] for row in results)),
+            "outcomes": dict(Counter(row["outcome"] for row in results)),
+        },
+        "retrieval": {
+            "mrr@20": fraction(
+                sum(1 / min(ranks) for row in reachable if
+                    (ranks := [rank for rank in row["reference_ranks"].values() if rank <= 20])),
+                len(reachable),
+            ),
+            "ranking_latency": _latency(ranked, "retrieval"),
+            "pool_selection_latency": _latency(results, "pool_selection"),
+        },
+    }
+    for cutoff in (15, 20):
+        hit_counts = [
+            sum(rank <= cutoff for rank in row["reference_ranks"].values())
+            for row in reachable
+        ]
+        metrics["retrieval"].update({
+            f"hit@{cutoff}": fraction(sum(count > 0 for count in hit_counts), len(reachable)),
+            f"micro_known_target_recall@{cutoff}": fraction(sum(hit_counts), reference_count),
+            f"macro_known_target_recall@{cutoff}": fraction(
+                sum(count / len(row["eligible_reference_ids"])
+                    for count, row in zip(hit_counts, reachable)),
+                len(reachable),
+            ),
+        })
+
+    if mode == "full":
+        attempts = [row for row in ranked if "pair" in row["timings_seconds"]]
+        completed = [row for row in attempts if row["pair_status"] == "completed"]
+        def reference_in_shortlist(row):
+            return any(rank <= 20 for rank in row["reference_ranks"].values())
+
+        retrieved = [row for row in completed
+                     if row["eligible_reference_ids"] and reference_in_shortlist(row)]
+        assessed = [
+            row for row in reachable
+            if row["pair_status"] == "completed" or not reference_in_shortlist(row)
+        ] if completed else []
+
+        def recovered(row, include_uncertain=False):
+            returned = set(row["final_returned_ids"])
+            if include_uncertain:
+                returned.update(row["uncertain_ids"])
+            return bool(returned.intersection(row["eligible_reference_ids"]))
+
+        outcomes = Counter(row["pair_status"] for row in results)
+        metrics["pair"] = {
+            "statuses": dict(outcomes),
+            "attempts": len(attempts),
+            "completed": len(completed),
+            "assessed_reachable_queries": len(assessed),
+            "unassessed_reachable_queries": len(reachable) - len(assessed),
+            "end_to_end_reference_recovery": fraction(sum(recovered(row) for row in assessed),
+                                                     len(assessed)),
+            "confirmed_recovery_share_of_reachable": fraction(
+                sum(recovered(row) for row in assessed), len(reachable) if completed else 0),
+            "conditional_pair_reference_recovery": fraction(
+                sum(recovered(row) for row in retrieved), len(retrieved)),
+            "end_to_end_including_uncertain": fraction(
+                sum(recovered(row, include_uncertain=True) for row in assessed), len(assessed)),
+            "conditional_including_uncertain": fraction(
+                sum(recovered(row, include_uncertain=True) for row in retrieved), len(retrieved)),
+            "uncertainty": fraction(sum(bool(row["uncertain_ids"]) for row in completed),
+                                    len(completed)),
+            "latency": _latency(attempts, "pair"),
+            **{status: fraction(outcomes[status], len(attempts))
+               for status in ("provider_unavailable", "invalid_response", "timeout")},
+        }
+    return metrics
+
+
+def _link(petition_id):
+    if petition_id is None:
+        return "Unsupported namespace"
+    return f'<a href="{petition_url(petition_id)}">{petition_id}</a>'
+
+
+def _format_metric(stat):
+    num, den, val = stat["numerator"], stat["denominator"], stat["value"]
+    display_num = f"{num:,}" if isinstance(num, int) else f"{num:.6f}".rstrip("0").rstrip(".")
+    ratio = f"{display_num} / {den:,}"
+    return ratio if val is None else f"{ratio} ({val:.4f})"
+
+
+def _metric_rows(stats, parent=""):
+    rows = []
+    for key, value in stats.items():
+        name = f"{parent} {key.replace('_', ' ')}".strip()
+        if isinstance(value, dict) and "numerator" in value:
+            rows.append(f"<tr><th>{escape(name)}</th><td>{_format_metric(value)}</td></tr>")
+        elif isinstance(value, dict) and "mean_seconds" in value:
+            rows.extend(_metric_rows(value, name))
+        elif parent and isinstance(value, (float, int)):
+            rows.append(f"<tr><th>{escape(name)}</th><td>{value:.3f}</td></tr>")
+    return rows
+
+
+def _sections(results):
+    for row in results:
+        targets = [
+            f"<li>{_link(target['target_id'])} · "
+            f"{escape(target['status'])} · {escape(target['reason'])}"
+            f" · resolution {escape(target['resolution'])}"
+            f" · dates {escape(target['date_status'])}</li>"
+            for target in row["reference_eligibility"]
+        ]
+        pairs = {pair["petition_id"]: pair for pair in row["pair_outputs"]}
+        candidates = []
+        for entry in row["ranked_candidates"]:
+            petition_id = entry["petition_id"]
+            pair = pairs.get(petition_id)
+            decision = "" if pair is None else f"{pair['decision']}. {pair['explanation']}"
+            candidates.append(f"<tr><td>{entry['rank']}</td><td>{_link(petition_id)}</td>"
+                              f"<td>{'Yes' if petition_id in row['eligible_reference_ids'] else ''}</td>"
+                              f"<td>{escape(entry['action'])}</td><td>{escape(decision)}</td></tr>")
+        review = ", ".join(_link(pid) for pid in row["unlinked_same_action_ids_for_review"]) or "None"
+        error = f"<p>{escape(row['pair_error'])}</p>" if row.get("pair_error") else ""
+        query_id = row["query_id"]
+        yield f"""<details id="petition-{query_id}">
+<summary>{query_id} · {escape(row['outcome'].replace('_', ' '))} · {escape(row['query_action'])}</summary>
+<p>Query {_link(query_id)} · As of {escape(row['t'] or 'Unknown')}
+· {row['eligible_corpus_size']:,} eligible candidates
+· <a href="checkpoints/{query_id}.json">Case JSON</a></p>
+<h3>Comment-linked targets</h3><ul>{''.join(targets) or '<li>None</li>'}</ul>
+<p>Pair stage {escape(row['pair_status'].replace('_', ' '))}
+· Unlinked same-action returns for review {review}</p>{error}
+<table><thead><tr><th>Rank</th><th>Petition</th><th>Eligible reference</th>
+<th>Requested action</th><th>Pair decision</th></tr></thead>
+<tbody>{''.join(candidates)}</tbody></table></details>"""
+
+
+def render_report(manifest, audit, summary, results):
+    config = manifest["configuration"]
+    policy = config["time_policy"]
+    title = "Creation-time reconstruction" if policy == "created_at" else "Moderation-time reconstruction"
+    coverage = _format_metric(summary["coverage"])
+    attrition = "".join(
+        f"<tr><th>{escape(key.replace('_', ' '))}</th><td>{count:,}</td></tr>"
+        for key, count in sorted(audit["policies"][policy].items()) if not key.startswith("target:")
+    )
+    extraction = "".join(
+        f"<tr><th>{escape(key.replace('_', ' '))}</th><td>{count:,}</td></tr>"
+        for key, count in audit["counts"].items()
+    )
+    outcome_rows = "".join(
+        f"<tr><th>{escape(key.replace('_', ' '))}</th><td>{count:,}</td></tr>"
+        for key, count in sorted(summary["sample"]["outcomes"].items())
+    )
+    pair = config["pair"]
+    if pair:
+        pair_note = (f"Pair model {escape(pair['model'])} · "
+                     f"local digest {escape(pair['model_digest'] or 'unavailable')}")
+        pair_summary = summary["pair"]
+        pair_stats = "".join(_metric_rows(pair_summary))
+        pair_scope = (
+            f"<p>Valid inference on {pair_summary['completed']} of {pair_summary['attempts']} "
+            "attempts. End-to-end assessment includes confirmed retrieval misses and cases "
+            f"with valid inference. Assessed reachable cases {pair_summary['assessed_reachable_queries']}. "
+            f"Unassessed reachable cases {pair_summary['unassessed_reachable_queries']}.</p>"
+        )
+    else:
+        pair_note = "Pair inference skipped in retrieval mode."
+        pair_stats = pair_scope = ""
+    mode = escape(config["mode"])
+    return f"""<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title} · Petition reference recovery</title>
+<style>
+body{{font:16px/1.55 system-ui,sans-serif;color:#182134;background:#f7f8fb;margin:0}}
+main{{max-width:1100px;margin:auto;padding:2rem 1.25rem}}
+table{{width:100%;border-collapse:collapse;background:white;margin:1rem 0}}
+th,td{{text-align:left;vertical-align:top;border-bottom:1px solid #d9dfeb;padding:.55rem}}
+a{{color:#214f9e}} code{{overflow-wrap:anywhere}} summary{{cursor:pointer;font-weight:600}}
+details{{background:white;border:1px solid #d9dfeb;border-radius:.35rem;padding:.85rem;margin:.6rem 0}}
+</style><main>
+<h1>{title}</h1>
+<p>Strict historical BM25 · {mode} mode · {len(results):,} cases · seed {config['seed']}</p>
+<p>Snapshot SHA-256 <code>{manifest['dataset_sha256']}</code></p>
+<p>{pair_note}</p>
+<p><a href="manifest.json">Run manifest</a> · <a href="summary.json">Metrics JSON</a>
+· <a href="results.jsonl">Case results</a></p>
+<h2>Export and reference extraction</h2><table>{extraction}</table>
+<h2>Eligibility across all duplicate rejections</h2>
+<p>Reference coverage {coverage}. The score denominators below come from the selected {escape(config['cohort'])} sample.</p>
+<table>{attrition}</table>
+<h2>Retrieval</h2>
+<table>{''.join(_metric_rows(summary['retrieval']))}</table>
+{f'<h2>Pair stage</h2>{pair_scope}<table>{pair_stats}</table>' if pair_stats else ''}
+<h2>Case outcomes</h2>
+<table>{outcome_rows}</table>
+<h2>Petitions</h2>
+{''.join(_sections(results))}
+</main></html>
+"""
+
 
 POLICIES = ("created_at", "rejected_at")
 PAIR_TOP_K = 20

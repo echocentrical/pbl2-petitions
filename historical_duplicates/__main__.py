@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from .corpus import build_cases
+from .cases import build_cases
 from .evaluate import POLICIES, evaluate
 
 
