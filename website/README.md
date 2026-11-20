@@ -1,0 +1,9 @@
+# Petitions research prototype
+
+An independent, interactive reproduction of the UK e-petition creation journey. The prototype starts on the equivalent of the official “Start a petition” page. To present the entire journey quickly, use **Try an example petition**. After submission, the research controls expose the simulated email, supporter journey and moderation outcomes. To show the duplicate-detection branch, use **Mandate accessible public toilets in railway stations and near bus stops** as the title.
+
+The prototype runs as a static site. From the Hensen-Marvel repository root, serve it locally with `python3 -m http.server 8000 --directory website`, then open http://localhost:8000. Each tab has its own demo session. Email, supporters and decisions are simulated. The app has no submission backend, telemetry or email service. Use invented contact details.
+
+The creation steps and styling are based on [alphagov/e-petitions](https://github.com/alphagov/e-petitions), reviewed at commit `c0f5ec6`. The [upstream MIT licence](UPSTREAM-LICENCE.txt) and [Source Sans 3 font licence](assets/source-sans-3-OFL.txt) are included. The wordmark and top banner identify this build as a research prototype.
+
+The duplicate check uses title word overlap against the 2,226 petitions recorded as open in the project's export, `dataset/petitions_2015.01.01-2026.10.31.json`. It does not use the Python duplicate checker or reproduce the live service’s search model. To rebuild `petitions.json` from the export, run `python3 website/build_petitions.py --dataset dataset/petitions_2015.01.01-2026.10.31.json` from the repository root. Petition data originates from [UK Parliament’s petitions service](https://petition.parliament.uk/) under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
