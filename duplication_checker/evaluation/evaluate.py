@@ -14,7 +14,7 @@ from statistics import median
 from threading import Lock
 
 from .. import checker
-from .cases import FIELDS, HistoricalCorpus, iter_cases, petition_url
+from .cases import FIELDS, HistoricalCorpus, has_text, iter_cases, parse_time, petition_url
 
 
 def fraction(numerator, denominator):
@@ -112,6 +112,17 @@ def summarize(results, mode):
             "uncertainty": fraction(sum(bool(row["uncertain_ids"]) for row in completed),
                                     len(completed)),
             "latency": _latency(attempts, "pair"),
+            # Guard against flagging everything. For controls every return is uncited.
+            "queries_with_same_action": fraction(
+                sum(bool(row["final_returned_ids"]) for row in completed), len(completed)),
+            "same_action_returns_per_query": fraction(
+                sum(len(row["final_returned_ids"]) for row in completed), len(completed)),
+            "uncited_share_of_same_action_returns": fraction(
+                sum(len(row.get("unlinked_same_action_ids_for_review", [])) for row in completed),
+                sum(len(row["final_returned_ids"]) for row in completed)),
+            "queries_with_uncited_same_action": fraction(
+                sum(bool(row.get("unlinked_same_action_ids_for_review", [])) for row in completed),
+                len(completed)),
             **{status: fraction(outcomes[status], len(attempts))
                for status in ("provider_unavailable", "invalid_response", "timeout")},
         }
@@ -223,7 +234,7 @@ a{{color:#214f9e}} code{{overflow-wrap:anywhere}} summary{{cursor:pointer;font-w
 details{{background:white;border:1px solid #d9dfeb;border-radius:.35rem;padding:.85rem;margin:.6rem 0}}
 </style><main>
 <h1>{title}</h1>
-<p>Strict historical BM25 · {mode} mode · {len(results):,} cases · seed {config['seed']}</p>
+<p>Historical {escape(config['ranking'])} ranking · {mode} mode · {len(results):,} cases · seed {config['seed']}</p>
 <p>Snapshot SHA-256 <code>{manifest['dataset_sha256']}</code></p>
 <p>{pair_note}</p>
 <p><a href="manifest.json">Run manifest</a> · <a href="summary.json">Metrics JSON</a>
@@ -291,19 +302,88 @@ def stable_sample(ids, limit, seed):
     return order[:limit]
 
 
-def select_sample(directory, policy, cohort, limit, seed):
+def select_sample(directory, policy, cohort, limit, seed, split="all"):
     all_ids = []
     reachable_ids = []
     for case in iter_cases(directory):
         all_ids.append(case["query_id"])
         if case["policies"][policy]["eligible_reference_ids"]:
             reachable_ids.append(case["query_id"])
-    population = reachable_ids if cohort == "reachable" else all_ids
+    if cohort == "controls":
+        population = list(control_cases(directory, policy))
+    else:
+        population = reachable_ids if cohort == "reachable" else all_ids
+    if split != "all":
+        sides = split_sides(directory)
+        population = [pid for pid in population if sides.get(pid, side_of(pid)) == split]
     ids = stable_sample(population, limit, seed)
     wanted = set(ids)
-    cases = {case["query_id"]: case for case in iter_cases(directory)
-             if case["query_id"] in wanted}
+    source = control_cases(directory, policy).values() if cohort == "controls" else iter_cases(directory)
+    cases = {case["query_id"]: case for case in source if case["query_id"] in wanted}
     return [cases[query_id] for query_id in ids], len(population), len(reachable_ids), len(all_ids)
+
+
+SPLIT = {"version": "campaign-components-v1", "seed": 42, "test_fraction": 0.3}
+
+
+def side_of(root):
+    value = int(json_hash([SPLIT["version"], SPLIT["seed"], root])[:8], 16) / 2 ** 32
+    return "test" if value < SPLIT["test_fraction"] else "dev"
+
+
+def split_sides(directory):
+    """Assign each campaign to dev or test as one unit.
+
+    A campaign is a connected component over every duplicate rejection's query ID and
+    every recognized cited ID (any wording classification). Queries citing the same
+    target, or linked through shared targets, therefore fall on the same side. IDs
+    outside every component (for example uncited controls) use their own ID as root.
+    """
+    parent = {}
+
+    def find(node):
+        parent.setdefault(node, node)
+        while parent[node] != node:
+            parent[node] = parent[parent[node]]
+            node = parent[node]
+        return node
+
+    for case in iter_cases(directory):
+        query = find(case["query_id"])
+        for reference in case["references"]:
+            if reference["target_id"] is not None:
+                target = find(reference["target_id"])
+                if target != query:
+                    parent[max(query, target)] = min(query, target)
+                    query = min(query, target)
+    return {node: side_of(find(node)) for node in list(parent)}
+
+
+_CONTROLS = {}
+
+
+def control_cases(directory, policy):
+    """Published petitions never rejected, as drafts with no cited targets.
+
+    Creation time uses created_at. Moderation time uses opened_at, the publication
+    decision. Used only to count same-action returns where staff saw no duplicate.
+    """
+    key = (str(Path(directory).resolve()), policy)
+    if key not in _CONTROLS:
+        cases = {}
+        with (Path(directory) / "corpus.jsonl").open(encoding="utf-8") as handle:
+            for line in handle:
+                doc = json.loads(line)
+                t = parse_time(doc["created_at" if policy == "created_at" else "opened_at"])
+                if not doc["opened_at"] or doc["rejected_at"] or t is None or not has_text(doc):
+                    continue
+                cases[doc["id"]] = {
+                    "query_id": doc["id"], "query_url": petition_url(doc["id"]), "references": [],
+                    "policies": {policy: {"t": t.isoformat(), "cohort": "control",
+                                          "eligible_reference_ids": [], "targets": []}},
+                }
+        _CONTROLS[key] = cases
+    return _CONTROLS[key]
 
 
 def original_text(record):
@@ -311,10 +391,14 @@ def original_text(record):
 
 
 class StrictPools:
-    """Small LRU of indexes with statistics computed over each exact eligible ID set."""
+    """Small LRU of indexes with statistics computed over each exact eligible ID set.
 
-    def __init__(self, corpus, cache_size=4):
+    `factory` builds the index for --ranking (checker.make_ranker); strict BM25 by default.
+    """
+
+    def __init__(self, corpus, cache_size=4, factory=None):
         self.corpus = corpus
+        self.factory = factory or checker.BM25Index
         self.cache_size = cache_size
         self.indexes = OrderedDict()
         self.lock = Lock()
@@ -330,7 +414,7 @@ class StrictPools:
         with self.lock:
             index = self.indexes.get(key)
             if index is None:
-                index = checker.BM25Index(candidates.values())
+                index = self.factory(candidates.values())
                 self.indexes[key] = index
                 if len(self.indexes) > self.cache_size:
                     self.indexes.popitem(last=False)
@@ -360,6 +444,10 @@ def _compare(result, provider, draft, candidates, model_digest):
 def _outcome(result):
     if result["retrieval_status"] == "pool_error":
         return "historical_pool_error"
+    if result["reachability"] == "control":
+        if result["pair_status"] != "completed":
+            return result["pair_status"]
+        return "control_flagged" if result["final_returned_ids"] else "control_clear"
     expected = set(result["eligible_reference_ids"])
     if not expected:
         return "cited_target_unavailable"
@@ -412,7 +500,7 @@ def run_case(case, position, pools, manifest, provider, checkpoint, retry_errors
         "t": t,
         "dataset_sha256": manifest["dataset_sha256"],
         "source_snapshot": manifest["source_snapshot"],
-        "ranking": "strict",
+        "ranking": config.get("ranking", "strict"),
         "reachability": evidence["cohort"],
         "eligible_corpus_size": len(candidates),
         "references": case["references"],
@@ -467,7 +555,7 @@ def evaluate(args):
     directory, output = args.cases, args.output
     audit = read_json(directory / "audit.json")
     cases, population_size, reachable, total = select_sample(
-        directory, args.time_policy, args.cohort, args.limit, args.seed
+        directory, args.time_policy, args.cohort, args.limit, args.seed, args.split
     )
     provider = None
     pair_config = None
@@ -479,6 +567,10 @@ def evaluate(args):
     configuration = {
         "time_policy": args.time_policy, "ranking": args.ranking, "mode": args.mode,
         "top_k": args.top_k, "limit": args.limit, "seed": args.seed, "cohort": args.cohort,
+        "split": args.split if args.split == "all" else dict(SPLIT, side=args.split),
+        "embedding": None if args.ranking in ("strict", "bm25f") else {
+            "model": args.embed_model, "model_digest": checker.OllamaEmbedder(args.embed_model).model_digest(),
+            "prefix": checker.EMBEDDING_PREFIX},
         "pair": pair_config,
     }
     manifest = {
@@ -488,7 +580,7 @@ def evaluate(args):
         "labels_sha256": file_hash(directory / "labels.jsonl"),
         "artifacts_version": audit["version"],
         "parser_version": audit["parser_version"],
-        "retriever_version": checker.RETRIEVER_VERSION,
+        "retriever_version": checker.RANKINGS[args.ranking],
         "tokenizer_version": checker.TOKENIZER_VERSION,
         "code_sha256": source_hash(),
         "configuration": configuration,
@@ -506,7 +598,8 @@ def evaluate(args):
         write_json(manifest_path, manifest)
     checkpoints = output / "checkpoints"
     checkpoints.mkdir(exist_ok=True)
-    pools = StrictPools(HistoricalCorpus(directory))
+    pools = StrictPools(HistoricalCorpus(directory), factory=checker.make_ranker(
+        args.ranking, args.embedding_dir, args.embed_model))
     print(f"{args.time_policy} {args.mode}: {len(cases)} selected from {population_size}; "
           f"{reachable}/{total} snapshot cases reachable", flush=True)
     results = {}
