@@ -37,7 +37,7 @@ fetch('petitions.json')
   })
   .catch(() => { catalogState = 'unavailable'; })
   .finally(() => {
-    if (['home', 'browse', 'similar'].includes(route().page)) render(false);
+    if (['home', 'browse'].includes(route().page)) render(false);
   });
 
 const creationSteps = ['eligibility', 'title', 'similar', 'summary', 'details', 'creator', 'review'];
@@ -195,25 +195,28 @@ function homePage() {
   </div>`;
 }
 
-const ignoredWords = new Set('the and for with from into over about across that this have were what their they which must will would should could government parliament make fund change'.split(' '));
-function words(text) {
-  return new Set(text.toLowerCase().match(/[\p{L}\p{N}]+/gu)?.filter(word =>
-    word.length >= 3 && !ignoredWords.has(word)) || []);
-}
-function similarPetitions(title) {
-  const terms = words(title);
-  if (!terms.size) return [];
-  return petitions.map(row => {
-    const possible = words(row[1]);
-    const common = [...terms].filter(word => possible.has(word)).length;
-    const strength = title.toLowerCase() === row[1].toLowerCase()
-      ? 2 : common >= 2 ? 2 * common / (terms.size + possible.size) : 0;
-    return { row, strength };
+// The prototype server (website/server.py) compares the title with open petitions by embedding distance.
+let similarCheck = { title: null, state: 'idle', rows: [] };
+function checkSimilar(title) {
+  similarCheck = { title, state: 'loading', rows: [] };
+  fetch('api/similar', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title }),
   })
-    .filter(result => result.strength >= 0.46)
-    .sort((left, right) => right.strength - left.strength)
-    .slice(0, 5)
-    .map(result => result.row);
+    .then(response => {
+      if (!response.ok) throw new Error('Similar-petition check unavailable');
+      return response.json();
+    })
+    .then(result => {
+      if (similarCheck.title === title) similarCheck = { title, state: 'ready', rows: result.petitions };
+    })
+    .catch(() => {
+      if (similarCheck.title === title) similarCheck = { title, state: 'unavailable', rows: [] };
+    })
+    .finally(() => {
+      if (route().page === 'similar' && similarCheck.title === title) render(false);
+    });
 }
 
 function browsePage(params) {
@@ -286,20 +289,32 @@ function countLabel(value, limit) {
 }
 
 function similarPage(editing) {
-  const matches = similarPetitions(session.draft.title || '');
-  let explanation = `<p>No close matches were found in the research snapshot. A similar petition might use different words.</p>`;
-  if (matches.length) {
-    explanation = `<p>Check whether an existing petition asks for the same action before creating a new one.</p>
-      <div class="panel-indent"><p>If your petition asks for a different action, you can continue.</p></div>
-      ${resultList(matches, true)}`;
-  } else if (catalogState !== 'ready') {
-    explanation = catalogState === 'loading'
-      ? '<p role="status">Checking the research snapshot…</p>'
-      : '<p>The research snapshot couldn’t be loaded. You can continue with the draft.</p>';
+  const title = session.draft.title || '';
+  if (similarCheck.title !== title) checkSimilar(title);
+  const { state, rows } = similarCheck;
+  let content = `${heading('We checked for similar petitions')}
+    <p>We checked for similar petitions and it doesn’t look like there are any.</p>
+    <p>But there might be a similar petition that has used different words. If there is already a petition on the same topic, your petition might not be published.</p>`;
+  if (state === 'loading') {
+    content = `${heading('Checking for similar petitions')}<p role="status">Checking for similar petitions…</p>`;
+  } else if (state === 'unavailable') {
+    content = `${heading('We couldn’t check for similar petitions')}
+      <p>The similar-petition check needs the prototype server and a local Ollama model. You can continue with your petition.</p>`;
+  } else if (rows.length) {
+    content = `${heading('We found similar petitions to yours')}
+      <p>Sign and share one of the petitions below instead of creating a new one.</p>
+      <p>If there is already another petition on the same topic, your petition is likely to be rejected.</p>
+      <div class="panel-indent"><p>If you think your petition is different, continue creating your petition</p></div>
+      <hr>
+      ${rows.map(([id, action, background, count]) => `<div class="petition-item-existing">
+        <h2 class="heading-3"><a href="${official}/petitions/${id}" target="_blank" rel="noopener">${escape(action)}<span class="visually-hidden"> (opens in a new tab)</span></a></h2>
+        <p>${escape(background)}</p>
+        <p><strong>Total signatures</strong> ${numbers.format(count)}</p>
+        <hr>
+      </div>`).join('')}`;
   }
   return layout(`${back('title' + (editing ? '?edit=1' : ''))}
-    ${heading(matches.length ? 'We found similar petitions to yours' : 'We checked for similar petitions')}
-    ${explanation}<p class="research-note">Project export · 31 October 2026</p>
+    ${content}<p class="research-note">Open petitions in the project export · 31 October 2026</p>
     <div class="button-group">${button('Continue with my petition', editing ? 'back-to-review' : 'continue-after-similar')}</div>`);
 }
 
@@ -363,18 +378,87 @@ function contactRows(details, edit, creator = true) {
   if (creator) rows.push(['Email updates', details.updates ? 'Yes' : 'No', edit]);
   return rows;
 }
+// The prototype server sends the draft over TCP to the orchestrator (python3 -m orchestrator), which runs
+// the duplication and criteria checks in parallel and passes both outputs to the advice generator.
+let adviceCheck = { key: null, state: 'idle', result: null };
+function draftKey() {
+  const { title, summary, details = '' } = session.draft;
+  return JSON.stringify([title, summary, details]);
+}
+function requestAdvice() {
+  const key = draftKey();
+  const [title, summary, details] = JSON.parse(key);
+  adviceCheck = { key, state: 'loading', result: null };
+  render(false);
+  document.querySelector('#advice-heading')?.focus();
+  fetch('api/advice', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title, summary, details }),
+  })
+    .then(response => {
+      if (!response.ok) throw new Error('Advice unavailable');
+      return response.json();
+    })
+    .then(result => {
+      if (adviceCheck.key === key) adviceCheck = { key, state: 'ready', result };
+    })
+    .catch(() => {
+      if (adviceCheck.key === key) adviceCheck = { key, state: 'unavailable', result: null };
+    })
+    .finally(() => {
+      if (route().page === 'review' && adviceCheck.key === key) {
+        render(false);
+        document.querySelector('#advice-heading')?.focus();
+      }
+    });
+}
+function adviceResult({ id, hash, advice, suggested_title: suggestedTitle, duplicates }) {
+  const same = duplicates.status === 'ok'
+    ? duplicates.candidates.filter(row => row.decision === 'same_requested_action') : [];
+  return `<ol class="advice-list">${advice.map(item => `<li>
+      <h3 class="heading-4">${escape(item.heading)}</h3><p class="text-preserve">${escape(item.detail)}</p></li>`).join('')}
+    </ol>
+    ${suggestedTitle ? `<h3 class="heading-4">Suggested title</h3><p class="text-preserve">${escape(suggestedTitle)}</p>` : ''}
+    ${same.length ? `<h3 class="heading-4">Open petitions asking for the same thing</h3><ul class="bulleted-list">
+      ${same.map(row => `<li><a href="${official}/petitions/${Number(row.petition_id)}">${escape(row.action)}</a>
+        (${numbers.format(row.signatures)} signatures)</li>`).join('')}</ul>` : ''}
+    ${duplicates.status === 'ok' ? '' : '<p>The duplicate check was unavailable, so this advice doesn’t cover similar petitions.</p>'}
+    <p class="research-note">Request ${escape(id.slice(0, 12))}… · check outputs SHA-256 ${escape(hash.slice(0, 12))}…</p>
+    <div class="button-group">${button('Get advice again', 'get-advice')}</div>`;
+}
+function advicePanel() {
+  const check = adviceCheck.key === draftKey() ? adviceCheck : { state: 'idle' };
+  const body = {
+    idle: () => `<p>Get suggestions on how to make your petition clearer and more likely to meet the petition standards.</p>
+      <div class="button-group">${button('Get advice', 'get-advice')}</div>`,
+    loading: () => '<p role="status">Checking your petition and writing advice. This can take a minute.</p>',
+    unavailable: () => `<p role="status">We couldn’t get advice. It needs the orchestrator, the duplication checker, the criteria checker and the advice generator running.</p>
+      <div class="button-group">${button('Try again', 'get-advice')}</div>`,
+    ready: () => adviceResult(check.result),
+  }[check.state]();
+  return `<aside class="grid-column-one-third-from-laptop">
+    <section class="research-panel advice-panel" aria-labelledby="advice-heading">
+      <h2 class="heading-3" id="advice-heading" tabindex="-1">Advice on your petition</h2>${body}
+    </section></aside>`;
+}
+
 function reviewPage() {
   const draft = session.draft;
-  return layout(`${back('creator')}${heading('Check and submit your petition')}
-    <p>Review your petition and contact details. Use ‘Change’ to edit an answer before submitting.</p>
-    ${summaryCard('Your petition', [
+  // The intro sits in its own row so the advice panel's top lines up with the first summary card.
+  return `<div class="container"><div class="grid-row margin-top-7">
+    <div class="grid-column-two-thirds-from-laptop">${back('creator')}${heading('Check and submit your petition')}
+    <p>Review your petition and contact details. Use ‘Change’ to edit an answer before submitting.</p></div>
+  </div><div class="grid-row">
+    <div class="grid-column-two-thirds-from-laptop">${summaryCard('Your petition', [
       ['Petition title', draft.title, 'title?edit=1'],
       ['What you want the UK Government or Parliament to do', draft.summary, 'summary?edit=1'],
       ['More information about your petition', draft.details, 'details?edit=1'],
     ])}
     ${summaryCard('Your details', contactRows(draft, 'creator?edit=1'))}
     <div class="panel-indent"><p>On the live service, your name is shown on the published petition and you cannot edit the petition after submitting it.</p></div>
-    <form data-form="review">${submit('Submit your petition')}</form>`);
+    <form data-form="review">${submit('Submit your petition')}</form></div>${advicePanel()}
+  </div></div>`;
 }
 
 function petitionText() {
@@ -499,7 +583,7 @@ const information = {
       <li><a href="assets/source-sans-3-OFL.txt">Source Sans 3 font licence</a></li>
       <li>Open petitions from the project’s petition export to 31 October 2026 · <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a></li>
     </ul>
-    <p>The similar-petition check compares words in the title against the open petitions in the project’s export to 31 October 2026. The official service uses its own search and current petition listings.</p>`],
+    <p>The similar-petition check works like the official one: it compares the meaning of your title with open petitions using text embeddings and lists up to five of the closest. The prototype uses a local nomic-embed-text model and the open petitions in the project’s export to 31 October 2026. The official service uses its own embedding model and current petition listings.</p>`],
 };
 
 function render(moveFocus = true) {
@@ -752,6 +836,9 @@ main.addEventListener('click', event => {
       break;
     case 'back-to-review':
       go('review');
+      break;
+    case 'get-advice':
+      requestAdvice();
       break;
     case 'example':
       session = freshSession();

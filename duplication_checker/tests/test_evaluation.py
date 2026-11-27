@@ -13,7 +13,8 @@ from duplication_checker.evaluation.__main__ import main
 from duplication_checker.evaluation.cases import (PARSER_VERSION, HistoricalCorpus, build_cases, eligibility,
                                                   extract_references, iter_cases, petition_url,
                                                   stream_records)
-from duplication_checker.evaluation.evaluate import StrictPools, run_case, stable_sample, summarize
+from duplication_checker.evaluation.evaluate import (StrictPools, control_cases, run_case, select_sample,
+                                                     split_sides, stable_sample, summarize)
 
 
 class ReferenceParserTests(unittest.TestCase):
@@ -155,6 +156,51 @@ class CorpusTests(unittest.TestCase):
             self.assertEqual([x['id'] for x in corpus.eligible_documents('2020-01-04T00:00:00Z', 1)], [2])
             self.assertNotIn('rejection', json.dumps(corpus.documents))
             self.assertNotIn('references', json.dumps(corpus.documents))
+
+
+class SplitAndControlTests(unittest.TestCase):
+    def test_campaigns_stay_on_one_side_and_controls_are_published(self):
+        def dup(pid, *targets):
+            links = ' '.join('https://petition.parliament.uk/petitions/{}'.format(t) for t in targets)
+            return record(pid, created_at='2020-02-01T00:00:00Z', rejected_at='2020-02-02T00:00:00Z',
+                          rejection={'code': 'duplicate', 'details': 'Same action ' + links})
+        open_ = dict(opened_at='2020-01-02T00:00:00Z', closed_at='2020-07-01T00:00:00Z')
+        data = [record(pid, **open_) for pid in range(1, 41)]
+        data += [dup(100 + pid, pid) for pid in range(1, 41)]          # 40 single-target campaigns
+        data += [dup(200, 1, 2), dup(201, 2), dup(202, 1)]              # 200 links campaigns 1 and 2
+        data += [record(300, opened_at='2020-01-02T00:00:00Z', rejected_at='2020-01-03T00:00:00Z')]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'data.json').write_text(json.dumps(data), encoding='utf-8')
+            build_cases(root / 'data.json', root / 'out')
+            sides = split_sides(root / 'out')
+            self.assertEqual({sides[q] for q in (101, 102, 200, 201, 202, 1, 2)}, {sides[101]})
+            for pid in range(1, 41):
+                self.assertEqual(sides[100 + pid], sides[pid])
+            self.assertEqual(set(sides[100 + pid] for pid in range(1, 41)), {'dev', 'test'})
+            dev = select_sample(root / 'out', 'created_at', 'reachable', 100, 42, 'dev')[0]
+            test = select_sample(root / 'out', 'created_at', 'reachable', 100, 42, 'test')[0]
+            every = select_sample(root / 'out', 'created_at', 'reachable', 100, 42)[0]
+            dev_ids, test_ids = {c['query_id'] for c in dev}, {c['query_id'] for c in test}
+            self.assertFalse(dev_ids & test_ids)
+            self.assertEqual(dev_ids | test_ids, {c['query_id'] for c in every})
+            controls = control_cases(root / 'out', 'created_at')
+            self.assertEqual(set(controls), set(range(1, 41)))  # published, never rejected
+            self.assertEqual(controls[1]['policies']['created_at']['t'], '2020-01-01T00:00:00+00:00')
+            self.assertEqual(control_cases(root / 'out', 'rejected_at')[1]['policies']['rejected_at']['t'],
+                             '2020-01-02T00:00:00+00:00')
+
+    def test_guard_metrics_by_hand(self):
+        def row(returned, unlinked, reach='control'):
+            return {'retrieval_status': 'completed', 'eligible_reference_ids': [], 'reference_ranks': {},
+                    'timings_seconds': {'pair': 1.0}, 'reachability': reach, 'outcome': 'x',
+                    'pair_status': 'completed', 'final_returned_ids': returned, 'uncertain_ids': [],
+                    'unlinked_same_action_ids_for_review': unlinked}
+        pair = summarize([row([5, 6], [5, 6]), row([], []), row([7], [7])], 'full')['pair']
+        self.assertEqual(pair['queries_with_same_action']['value'], 2 / 3)
+        self.assertEqual(pair['same_action_returns_per_query']['value'], 1)
+        self.assertEqual(pair['uncited_share_of_same_action_returns']['value'], 1)
+        self.assertEqual(pair['queries_with_uncited_same_action']['numerator'], 2)
 
 
 class EvaluationTests(unittest.TestCase):

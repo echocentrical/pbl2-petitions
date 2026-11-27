@@ -1,6 +1,6 @@
 # Duplication checker
 
-Finds open petitions that ask for the same thing as a draft. [checker.py](checker.py) ranks open petitions by shared words (BM25) and can optionally ask a local Ollama model to judge the top 20. [evaluation/](evaluation/) scores the checker against petitions staff rejected as duplicates. Tests are in [tests/](tests/). The [pilot manifest](pilot-manifest.json) records the pilot runs below.
+Finds open petitions that ask for the same thing as a draft. [checker.py](checker.py) ranks open petitions by shared words (BM25) and can optionally ask a local Ollama model to judge the top 20. It also has `EmbeddingIndex` and `OllamaEmbedder`, which the [website](../website/) server uses for title-embedding nearest neighbours. [service.py](service.py) is the TCP service that the [orchestrator](../orchestrator/) calls. It ranks with BM25 and judges the top 10 with a local model. [evaluation/](evaluation/) scores the checker against petitions staff rejected as duplicates. Tests are in [tests/](tests/). The [pilot manifest](pilot-manifest.json) records the pilot runs below.
 
 The rest of this page describes the historical evaluation.
 
@@ -125,6 +125,6 @@ Both policies selected query 246975. The creation-time run recovered 241418 at r
 
 ## Verification and next experiments
 
-All 29 tests in this module pass. The unit suite covers modern and archived URL forms, HTML entities, mixed wording, local resolution, missing dates, opening and closing boundaries, self-exclusion, strict statistics, text-only inference inputs, missed-target isolation, Ollama response validation, resume and invalidation, stable sampling, and hand-calculated reference metrics.
+All 32 tests in this module pass. The unit suite covers modern and archived URL forms, HTML entities, mixed wording, local resolution, missing dates, opening and closing boundaries, self-exclusion, strict statistics, text-only inference inputs, missed-target isolation, Ollama response validation, resume and invalidation, stable sampling, and hand-calculated reference metrics.
 
 Expand the retrieval pilot using the scaling command above. For a direct timing-policy comparison, evaluate a common sample with a target reachable under both policies. Review a stratified sample of bare links, mixed comments, and unlinked model returns independently. If future work tunes thresholds or trains a checker, split by campaign or cited target where possible and keep held-out cases untouched.

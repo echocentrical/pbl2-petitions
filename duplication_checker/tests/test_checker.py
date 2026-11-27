@@ -5,8 +5,10 @@ import socket
 import unittest
 from unittest.mock import patch
 
-from duplication_checker.checker import (BM25Index, Candidate, DraftBundle, OllamaPairProvider,
-                                PairProviderError, query_tokens, select_snapshot_candidates, tokenize)
+from duplication_checker.checker import (RANKINGS, BM25Index, Candidate, DenseView, DraftBundle, EmbeddingCache,
+                                EmbeddingIndex, FieldBM25Index, HybridIndex, OllamaEmbedder,
+                                OllamaPairProvider, PairProviderError, lexical_terms, make_ranker, porter,
+                                query_tokens, select_snapshot_candidates, tokenize)
 
 
 class RetrievalTests(unittest.TestCase):
@@ -42,6 +44,113 @@ class RetrievalTests(unittest.TestCase):
             BM25Index([]).rank({'action': 'rail', 'expected_ids': [1]})
         with self.assertRaises(ValueError):
             BM25Index([Candidate(1, 'a'), Candidate(1, 'b')])
+
+
+class EmbeddingTests(unittest.TestCase):
+    def test_nearest_threshold_order_and_ties(self):
+        index = EmbeddingIndex({9: [1, 0], 3: [2, 0], 5: [1, 1], 7: [0, 1]})
+        hits = index.nearest([3, 0], limit=5, max_distance=.5)
+        self.assertEqual([hit.petition_id for hit in hits], [3, 9, 5])
+        self.assertAlmostEqual(hits[2].distance, 1 - math.sqrt(.5))
+        self.assertEqual([hit.petition_id for hit in index.nearest([1, 0], limit=1, max_distance=.5)], [3])
+        self.assertEqual(index.nearest([-1, 0]), [])
+
+    def test_invalid_vectors(self):
+        for vectors in ({1: [0, 0]}, {1: [1, 0], 2: [1, 0, 0]}, {0: [1]}, {1: [float('nan')]}):
+            with self.assertRaises(ValueError):
+                EmbeddingIndex(vectors)
+        with self.assertRaises(ValueError):
+            EmbeddingIndex({1: [1, 0]}).nearest([1, 0, 0])
+
+    def test_embed_request_and_validation(self):
+        embedder = OllamaEmbedder()
+        reply = io.BytesIO(json.dumps({'embeddings': [[.1, .2], [.3, .4]]}).encode())
+        with patch('urllib.request.OpenerDirector.open', return_value=reply) as request:
+            self.assertEqual(embedder.embed(['rail', 'road']), [[.1, .2], [.3, .4]])
+        body = json.loads(request.call_args.args[0].data)
+        self.assertEqual(body, {'model': 'nomic-embed-text', 'input': ['clustering: rail', 'clustering: road']})
+        for reply in ({'embeddings': [[.1]]}, {'embeddings': [[.1], []]}, {}):
+            with patch('urllib.request.OpenerDirector.open', return_value=io.BytesIO(json.dumps(reply).encode())):
+                with self.assertRaises(PairProviderError) as error:
+                    embedder.embed(['rail', 'road'])
+                self.assertEqual(error.exception.status, 'invalid_response')
+        with self.assertRaises(ValueError):
+            OllamaEmbedder(url='http://localhost:11434/api/generate')
+
+
+class RankerTests(unittest.TestCase):
+    def test_porter_and_lexical_terms(self):
+        for word, stem in [('caresses', 'caress'), ('ponies', 'poni'), ('relational', 'relat'),
+                           ('hopping', 'hop'), ('banning', 'ban'), ('vaccinations', 'vaccin'), ('café', 'café')]:
+            self.assertEqual(porter(word), stem)
+        self.assertEqual(lexical_terms('Ban the selling of Fireworks'), ['ban', 'sell', 'firework'])
+
+    def test_field_bm25_title_weight_pool_statistics_and_ties(self):
+        index = FieldBM25Index([Candidate(5, 'rail fares', 'fund buses'), Candidate(3, 'fund buses', 'rail fares'),
+                                Candidate(9, 'rail fares', 'fund buses')])
+        ranked = index.rank(DraftBundle('Rail fares', 'and buses'))
+        self.assertEqual([hit.petition_id for hit in ranked], [5, 9, 3])  # title match first, ID tie-break
+        self.assertEqual(index.document_count, 3)
+        self.assertEqual(FieldBM25Index([Candidate(1, 'rail')]).rank(DraftBundle('road')), [])
+        with self.assertRaises(TypeError):
+            index.rank({'action': 'rail'})
+
+    def test_hybrid_rrf_arithmetic_and_eligible_only_vectors(self):
+        vectors = {'rail': [1, 0], 'bus': [0, 1], 'rail and bus': [.6, .8], 'tram': [.8, .6]}
+
+        class Cache:
+            requested = []
+
+            def embed(self, texts):
+                self.requested.extend(texts)
+                return [vectors[text] for text in texts]
+
+        cache = Cache()
+        candidates = [Candidate(1, 'bus'), Candidate(2, 'tram'), Candidate(3, 'rail and bus')]
+        dense = HybridIndex(candidates, [DenseView(cache, cache, ('action',))], lexical_weight=0)
+        self.assertEqual([hit.petition_id for hit in dense.rank(DraftBundle('rail'))], [2, 3, 1])
+        self.assertNotIn('rail', cache.requested[:3])  # only candidate texts embedded at build
+        hybrid = HybridIndex(candidates, [DenseView(cache, cache, ('action',))], rrf_k=1, lexical_weight=.5)
+        scores = hybrid.scores(DraftBundle('rail'))
+        # lexical: only 3 matches (rank 1); dense: 2, 3, 1.
+        self.assertAlmostEqual(scores[3], .5 / 2 + 1 / 3)
+        self.assertAlmostEqual(scores[2], 1 / 2)
+        self.assertEqual([hit.petition_id for hit in hybrid.rank(DraftBundle('rail'), 2)], [3, 2])
+
+    def test_embedding_cache_persists_by_prefix_and_text(self):
+        import tempfile
+        from pathlib import Path
+
+        class Embedder:
+            prefix, calls = 'clustering: ', []
+
+            def model_digest(self):
+                return 'a' * 64
+
+            def embed(self, texts):
+                self.calls.append(list(texts))
+                return [[3, 4] for _ in texts]
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'cache.f32'
+            embedder = Embedder()
+            cache = EmbeddingCache(embedder, path)
+            for vector in cache.embed(['a', 'b', 'a']):
+                self.assertEqual([round(x, 6) for x in vector], [.6, .8])  # float32 unit
+            self.assertEqual(embedder.calls, [['a', 'b']])
+            reloaded = EmbeddingCache(embedder, path)
+            reloaded.embed(['b'])
+            self.assertEqual(len(embedder.calls), 1)
+            before = reloaded.key('b')
+            embedder.prefix = 'search_query: '
+            self.assertNotEqual(reloaded.key('b'), before)
+
+    def test_registry(self):
+        self.assertIs(make_ranker('strict'), BM25Index)
+        self.assertEqual(set(RANKINGS), {'strict', 'bm25f', 'dense', 'hybrid'})
+        self.assertIsInstance(make_ranker('bm25f')([Candidate(1, 'rail')]), FieldBM25Index)
+        with self.assertRaises(ValueError):
+            make_ranker('magic')
 
 
 class PairTests(unittest.TestCase):

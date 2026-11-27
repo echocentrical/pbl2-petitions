@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 
 from .cases import build_cases
+from ..checker import RANKINGS
 from .evaluate import POLICIES, evaluate
 
 
@@ -17,9 +18,17 @@ def main(argv=None):
     run.add_argument("--cases", required=True, type=Path)
     run.add_argument("--output", required=True, type=Path)
     run.add_argument("--time-policy", required=True, choices=POLICIES)
-    run.add_argument("--ranking", choices=("strict",), default="strict")
+    run.add_argument("--ranking", choices=tuple(RANKINGS), default="strict",
+                     help="strict (baseline BM25), bm25f, dense or hybrid (see README).")
+    run.add_argument("--embed-model", default="nomic-embed-text",
+                     help="Installed local Ollama embedding model for dense and hybrid rankings.")
+    run.add_argument("--embedding-dir", type=Path, default=Path(".evaluation/embeddings"),
+                     help="Content-addressed vector cache (gitignored).")
     run.add_argument("--mode", choices=("retrieval", "full"), default="retrieval")
-    run.add_argument("--cohort", choices=("reachable", "all"), default="reachable")
+    run.add_argument("--cohort", choices=("reachable", "all", "controls"), default="reachable",
+                     help="controls: published petitions never rejected, for the false-positive guard.")
+    run.add_argument("--split", choices=("all", "dev", "test"), default="all",
+                     help="Campaign-grouped dev/test split of the sampled population.")
     run.add_argument("--top-k", choices=(20, 50), type=int, default=20)
     run.add_argument("--limit", type=int, help="Maximum cases; defaults to 50 retrieval or 5 full.")
     run.add_argument("--seed", type=int, default=42)
@@ -41,6 +50,8 @@ def main(argv=None):
                 args.limit = 5 if args.mode == "full" else 50
             if args.limit < 1 or not 0 < args.timeout < float("inf"):
                 parser.error("--limit and --timeout must be positive and finite")
+            if args.cohort == "controls" and args.mode != "full":
+                parser.error("--cohort controls needs --mode full")
             if args.mode == "full" and not args.model:
                 parser.error("--model is required in full mode")
             if args.cases.resolve() == args.output.resolve():
