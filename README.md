@@ -1,4 +1,4 @@
-# fucking-petitions
+# pbl2-petitions
 
 Research tools for the UK Parliament petitions service, built on a local export of its petitions.
 
