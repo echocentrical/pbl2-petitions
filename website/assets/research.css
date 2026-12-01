@@ -93,8 +93,5 @@ textarea { resize: vertical; }
 }
 
 .advice-panel h2:focus { outline: none; }
-.advice-list { padding-left: 1.25em; }
-.advice-list li { margin-bottom: 16px; }
-.advice-list h3, .advice-panel h3 { margin: 0 0 6px; }
 .advice-panel .research-note { overflow-wrap: anywhere; }
 @media (min-width: 62em) { .advice-panel { margin-top: 30px; } }  /* the summary card's top margin, so their tops align */

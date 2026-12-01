@@ -1,4 +1,4 @@
-"""TCP messages shared by the orchestrator and the services it calls.
+"""TCP messages shared by the website backend, the scheduler and the modules it calls.
 
 Each connection carries one request and one reply. A message is a 4-byte big-endian
 length followed by that many bytes of UTF-8 JSON.
@@ -131,9 +131,3 @@ def read_draft(message):
         raise ServiceError('title and summary are required')
     return draft_id, fields
 
-
-def digest(draft_id, duplicates, criteria):
-    """SHA-256 over the request id and both check outputs, as canonical JSON."""
-    canonical = json.dumps({'id': draft_id, 'duplicates': duplicates, 'criteria': criteria},
-                           ensure_ascii=False, sort_keys=True, separators=(',', ':'))
-    return hashlib.sha256(canonical.encode()).hexdigest()

@@ -9,10 +9,10 @@ the open petitions whose title embedding is within --threshold cosine distance o
 title, closest first, at most five. This follows the live service, which compares the draft
 title against open petitions by embedding distance (alphagov/e-petitions Petition.duplicates).
 
-POST /api/advice {"title", "summary", "details"} gives the draft an id (SHA-256 of the texts and a
-nonce, orchestrator.protocol.new_id) and sends both over TCP to the orchestrator
-(`python3 -m orchestrator`). Returns {"id", "hash", "duplicates", "criteria", "advice",
-"suggested_title"}, or 503 {"id", "error"} if the orchestrator or a service it needs fails.
+POST /api/advice {"title", "summary", "details"} gives the draft a unique id (SHA-256 of the texts
+and a nonce, protocol.new_id) and sends both over TCP to the scheduler at the [scheduler] host and
+port in app.config. The scheduler replies {"text"}. Returns {"id", "text"}, or 503 {"id", "error"}
+if the scheduler fails or its reply has no text.
 """
 import argparse
 from array import array
@@ -28,7 +28,8 @@ WEBSITE = ROOT / 'website'
 sys.path.insert(0, str(ROOT))
 from duplication_checker.checker import (EMBEDDING_PREFIX, EmbeddingIndex, OllamaEmbedder,  # noqa: E402
                                          PairProviderError)
-from orchestrator.protocol import ServiceError, WireError, call, new_id, read_draft  # noqa: E402
+from protocol import ServiceError, WireError, call, new_id, read_draft  # noqa: E402
+import settings  # noqa: E402
 
 TITLE_LIMIT = 80  # matches the title field limit in app.js
 SIMILAR_LIMIT = 5
@@ -106,11 +107,13 @@ class Handler(SimpleHTTPRequestHandler):
         except (ValueError, ServiceError) as error:
             return self.send_json(400, {'error': str(error) or 'Send {"title", "summary", "details"} as JSON.'})
         try:
-            result = self.advise({'id': draft_id, **draft})
+            text = self.advise({'id': draft_id, **draft}).get('text')
+            if not isinstance(text, str) or not text.strip():
+                raise WireError('scheduler reply has no text')
         except WireError as error:
             self.log_error('advice %s failed: %s', draft_id, error)
             return self.send_json(503, {'id': draft_id, 'error': 'Advice is unavailable.'})
-        self.send_json(200, {'id': draft_id, **result})
+        self.send_json(200, {'id': draft_id, 'text': text})
 
     def send_json(self, status, value):
         body = json.dumps(value, ensure_ascii=False).encode()
@@ -123,6 +126,8 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 def main(argv=None):
+    scheduler = settings.section('scheduler')
+    timeouts = settings.section('timeouts')
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--host', default='127.0.0.1')
     parser.add_argument('--port', type=int, default=8000)
@@ -130,12 +135,11 @@ def main(argv=None):
     parser.add_argument('--ollama-url', default='http://localhost:11434/api/embed')
     parser.add_argument('--threshold', type=float, default=.25,
                         help='Maximum cosine distance shown as similar (default 0.25, tuned for nomic-embed-text).')
-    parser.add_argument('--orchestrator', default='127.0.0.1:9100', help='host:port of `python3 -m orchestrator`.')
-    parser.add_argument('--advice-timeout', type=float, default=660,
-                        help='Seconds to wait for advice (default covers the orchestrator\'s two 300 s stages).')
+    parser.add_argument('--advice-timeout', type=float,
+                        default=timeouts.getfloat('ab') + timeouts.getfloat('c'),
+                        help='Seconds to wait for the scheduler (default: [timeouts] ab + c in app.config).')
     args = parser.parse_args(argv)
-    host, _, port = args.orchestrator.rpartition(':')
-    orchestrator = (host, int(port))
+    scheduler_address = (scheduler['host'], scheduler.getint('port'))
 
     rows = json.loads((WEBSITE / 'petitions.json').read_text(encoding='utf-8'))
     embedder = OllamaEmbedder(args.model, url=args.ollama_url)
@@ -147,10 +151,11 @@ def main(argv=None):
         return [by_id[hit.petition_id] for hit in hits]
 
     def advise(request):
-        return call(orchestrator, request, args.advice_timeout)
+        return call(scheduler_address, request, args.advice_timeout)
 
     server = ThreadingHTTPServer((args.host, args.port), partial(Handler, similar=similar, advise=advise))
-    print(f'{len(rows):,} open petitions indexed with {args.model}. Serving http://{args.host}:{args.port}', flush=True)
+    print(f'{len(rows):,} open petitions indexed with {args.model}. Serving http://{args.host}:{args.port}; '
+          f'advice from scheduler {scheduler_address[0]}:{scheduler_address[1]}', flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

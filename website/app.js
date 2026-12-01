@@ -378,8 +378,8 @@ function contactRows(details, edit, creator = true) {
   if (creator) rows.push(['Email updates', details.updates ? 'Yes' : 'No', edit]);
   return rows;
 }
-// The prototype server sends the draft over TCP to the orchestrator (python3 -m orchestrator), which runs
-// the duplication and criteria checks in parallel and passes both outputs to the advice generator.
+// The prototype server sends the draft and a unique id over TCP to the scheduler ([scheduler] in app.config),
+// which runs duplication and classification, then generation, and replies with a text recommendation.
 let adviceCheck = { key: null, state: 'idle', result: null };
 function draftKey() {
   const { title, summary, details = '' } = session.draft;
@@ -413,18 +413,9 @@ function requestAdvice() {
       }
     });
 }
-function adviceResult({ id, hash, advice, suggested_title: suggestedTitle, duplicates }) {
-  const same = duplicates.status === 'ok'
-    ? duplicates.candidates.filter(row => row.decision === 'same_requested_action') : [];
-  return `<ol class="advice-list">${advice.map(item => `<li>
-      <h3 class="heading-4">${escape(item.heading)}</h3><p class="text-preserve">${escape(item.detail)}</p></li>`).join('')}
-    </ol>
-    ${suggestedTitle ? `<h3 class="heading-4">Suggested title</h3><p class="text-preserve">${escape(suggestedTitle)}</p>` : ''}
-    ${same.length ? `<h3 class="heading-4">Open petitions asking for the same thing</h3><ul class="bulleted-list">
-      ${same.map(row => `<li><a href="${official}/petitions/${Number(row.petition_id)}">${escape(row.action)}</a>
-        (${numbers.format(row.signatures)} signatures)</li>`).join('')}</ul>` : ''}
-    ${duplicates.status === 'ok' ? '' : '<p>The duplicate check was unavailable, so this advice doesn’t cover similar petitions.</p>'}
-    <p class="research-note">Request ${escape(id.slice(0, 12))}… · check outputs SHA-256 ${escape(hash.slice(0, 12))}…</p>
+function adviceResult({ id, text }) {
+  return `<p class="text-preserve">${escape(text)}</p>
+    <p class="research-note">Request ${escape(id.slice(0, 12))}…</p>
     <div class="button-group">${button('Get advice again', 'get-advice')}</div>`;
 }
 function advicePanel() {
@@ -433,7 +424,7 @@ function advicePanel() {
     idle: () => `<p>Get suggestions on how to make your petition clearer and more likely to meet the petition standards.</p>
       <div class="button-group">${button('Get advice', 'get-advice')}</div>`,
     loading: () => '<p role="status">Checking your petition and writing advice. This can take a minute.</p>',
-    unavailable: () => `<p role="status">We couldn’t get advice. It needs the orchestrator, the duplication checker, the criteria checker and the advice generator running.</p>
+    unavailable: () => `<p role="status">We couldn’t get advice. It needs the scheduler, the duplication checker, the classifier and the generator running.</p>
       <div class="button-group">${button('Try again', 'get-advice')}</div>`,
     ready: () => adviceResult(check.result),
   }[check.state]();
