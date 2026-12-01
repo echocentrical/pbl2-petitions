@@ -1,0 +1,2389 @@
+{
+  "run_dates": "2026-11-27 (retrieval), 2026-12-01 (gated)",
+  "timezone": "Asia/Tokyo",
+  "note": "selected_ids stored as count + sha256 of the JSON list; fingerprints cover the full list.",
+  "runs": {
+    "final-dev-created_at-bm25f": {
+      "manifest": {
+        "dataset_sha256": "cecc9364038dd0c79b32e637e87f651ac80c780fd41df424bb388c79aecf07f8",
+        "source_snapshot": "petitions_2015.01.01-2026.10.31.json",
+        "corpus_sha256": "52cad2eaf72fb46964ea531dddd1d2fad2071ca66965e25e031e2a2d846d7728",
+        "labels_sha256": "f6ce65cf07383ea427c1317af0eee155f68534dc86285be627de0946b08b193b",
+        "artifacts_version": "recorded-interval-v2",
+        "parser_version": "parliament-reference-v1",
+        "retriever_version": "bm25f-stopword-porter-v1;k1=1.2;b=.9;w=5,1,.5;qw=2,1,1",
+        "tokenizer_version": "unicode-word-casefold-v1",
+        "code_sha256": "743c31a6a61403e5f127e481358e0ff2cec705e3cd9ec5ee8534e8b6ccfe83f6",
+        "configuration": {
+          "time_policy": "created_at",
+          "ranking": "bm25f",
+          "mode": "retrieval",
+          "top_k": 50,
+          "limit": 2000,
+          "seed": 42,
+          "cohort": "reachable",
+          "split": {
+            "version": "campaign-components-v1",
+            "seed": 42,
+            "test_fraction": 0.3,
+            "side": "dev"
+          },
+          "embedding": null,
+          "pair": null
+        },
+        "sampling_population_size": 9980,
+        "coverage": {
+          "numerator": 12443,
+          "denominator": 45169,
+          "value": 0.27547654364719165
+        },
+        "fingerprint": "2a5892f5b1fdce1ba4e9188ace715b75269ee13793f925df36a85ba48f91cb20",
+        "selected_ids": {
+          "count": 2000,
+          "sha256": "1e01562eab230ef2e3d671b08f8db59479d95f6620e81fe0dc5e9289efcad047",
+          "first": [
+            625274,
+            325168,
+            319746,
+            251919,
+            643683
+          ]
+        }
+      },
+      "summary": {
+        "sample": {
+          "recorded": 2000,
+          "ranked": 2000,
+          "reference_recovery_denominator": 2000,
+          "pool_errors": 0,
+          "reachability": {
+            "reachable": 2000
+          },
+          "outcomes": {
+            "reference_retrieved": 1864,
+            "retrieval_miss": 136
+          }
+        },
+        "retrieval": {
+          "mrr@20": {
+            "numerator": 1297.258142420874,
+            "denominator": 2000,
+            "value": 0.648629071210437
+          },
+          "ranking_latency": {
+            "mean_seconds": {
+              "numerator": 609.9350955860007,
+              "denominator": 2000,
+              "value": 0.30496754779300034
+            },
+            "median_seconds": 0.31170135400003574,
+            "max_seconds": 1.5224827910000158
+          },
+          "pool_selection_latency": {
+            "mean_seconds": {
+              "numerator": 33.26306488600247,
+              "denominator": 2000,
+              "value": 0.016631532443001234
+            },
+            "median_seconds": 0.012546686999994172,
+            "max_seconds": 0.31052645799999823
+          },
+          "hit@15": {
+            "numerator": 1829,
+            "denominator": 2000,
+            "value": 0.9145
+          },
+          "micro_known_target_recall@15": {
+            "numerator": 2424,
+            "denominator": 2942,
+            "value": 0.8239292997960571
+          },
+          "macro_known_target_recall@15": {
+            "numerator": 1744.7146825396835,
+            "denominator": 2000,
+            "value": 0.8723573412698418
+          },
+          "hit@20": {
+            "numerator": 1864,
+            "denominator": 2000,
+            "value": 0.932
+          },
+          "micro_known_target_recall@20": {
+            "numerator": 2521,
+            "denominator": 2942,
+            "value": 0.8569000679809653
+          },
+          "macro_known_target_recall@20": {
+            "numerator": 1794.5615079365082,
+            "denominator": 2000,
+            "value": 0.8972807539682541
+          }
+        },
+        "coverage": {
+          "numerator": 12443,
+          "denominator": 45169,
+          "value": 0.27547654364719165
+        }
+      }
+    },
+    "final-dev-created_at-dense": {
+      "manifest": {
+        "dataset_sha256": "cecc9364038dd0c79b32e637e87f651ac80c780fd41df424bb388c79aecf07f8",
+        "source_snapshot": "petitions_2015.01.01-2026.10.31.json",
+        "corpus_sha256": "52cad2eaf72fb46964ea531dddd1d2fad2071ca66965e25e031e2a2d846d7728",
+        "labels_sha256": "f6ce65cf07383ea427c1317af0eee155f68534dc86285be627de0946b08b193b",
+        "artifacts_version": "recorded-interval-v2",
+        "parser_version": "parliament-reference-v1",
+        "retriever_version": "dense-nomic-clustering-full-v1",
+        "tokenizer_version": "unicode-word-casefold-v1",
+        "code_sha256": "45e8ced6b82176c67d00ef2ee31f31d36cbb439fa1fdf86cae70802af7b11772",
+        "configuration": {
+          "time_policy": "created_at",
+          "ranking": "dense",
+          "mode": "retrieval",
+          "top_k": 50,
+          "limit": 2000,
+          "seed": 42,
+          "cohort": "reachable",
+          "split": {
+            "version": "campaign-components-v1",
+            "seed": 42,
+            "test_fraction": 0.3,
+            "side": "dev"
+          },
+          "embedding": {
+            "model": "nomic-embed-text",
+            "model_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+            "prefix": "clustering: "
+          },
+          "pair": null
+        },
+        "sampling_population_size": 9980,
+        "coverage": {
+          "numerator": 12443,
+          "denominator": 45169,
+          "value": 0.27547654364719165
+        },
+        "fingerprint": "e9a917b92c83c6c4d39b0117d2460de48cf0463a89565a7d324d2d0fbb226c1a",
+        "selected_ids": {
+          "count": 2000,
+          "sha256": "1e01562eab230ef2e3d671b08f8db59479d95f6620e81fe0dc5e9289efcad047",
+          "first": [
+            625274,
+            325168,
+            319746,
+            251919,
+            643683
+          ]
+        }
+      },
+      "summary": {
+        "sample": {
+          "recorded": 2000,
+          "ranked": 2000,
+          "reference_recovery_denominator": 2000,
+          "pool_errors": 0,
+          "reachability": {
+            "reachable": 2000
+          },
+          "outcomes": {
+            "reference_retrieved": 1969,
+            "retrieval_miss": 31
+          }
+        },
+        "retrieval": {
+          "mrr@20": {
+            "numerator": 1560.4623872000027,
+            "denominator": 2000,
+            "value": 0.7802311936000014
+          },
+          "ranking_latency": {
+            "mean_seconds": {
+              "numerator": 1028.6609573700034,
+              "denominator": 2000,
+              "value": 0.5143304786850017
+            },
+            "median_seconds": 0.47823829200000034,
+            "max_seconds": 4.80711691700003
+          },
+          "pool_selection_latency": {
+            "mean_seconds": {
+              "numerator": 36.30351973099842,
+              "denominator": 2000,
+              "value": 0.018151759865499207
+            },
+            "median_seconds": 0.010362958000001754,
+            "max_seconds": 0.8257097500001009
+          },
+          "hit@15": {
+            "numerator": 1952,
+            "denominator": 2000,
+            "value": 0.976
+          },
+          "micro_known_target_recall@15": {
+            "numerator": 2693,
+            "denominator": 2942,
+            "value": 0.9153636981645139
+          },
+          "macro_known_target_recall@15": {
+            "numerator": 1910.6876984126986,
+            "denominator": 2000,
+            "value": 0.9553438492063493
+          },
+          "hit@20": {
+            "numerator": 1969,
+            "denominator": 2000,
+            "value": 0.9845
+          },
+          "micro_known_target_recall@20": {
+            "numerator": 2759,
+            "denominator": 2942,
+            "value": 0.9377974167233175
+          },
+          "macro_known_target_recall@20": {
+            "numerator": 1937.4698412698417,
+            "denominator": 2000,
+            "value": 0.9687349206349208
+          }
+        },
+        "coverage": {
+          "numerator": 12443,
+          "denominator": 45169,
+          "value": 0.27547654364719165
+        }
+      }
+    },
+    "final-dev-created_at-hybrid": {
+      "manifest": {
+        "dataset_sha256": "cecc9364038dd0c79b32e637e87f651ac80c780fd41df424bb388c79aecf07f8",
+        "source_snapshot": "petitions_2015.01.01-2026.10.31.json",
+        "corpus_sha256": "52cad2eaf72fb46964ea531dddd1d2fad2071ca66965e25e031e2a2d846d7728",
+        "labels_sha256": "f6ce65cf07383ea427c1317af0eee155f68534dc86285be627de0946b08b193b",
+        "artifacts_version": "recorded-interval-v2",
+        "parser_version": "parliament-reference-v1",
+        "retriever_version": "hybrid-rrf-v1;k=30;.5*bm25f+1*dense_full+.5*dense_action;depth=200",
+        "tokenizer_version": "unicode-word-casefold-v1",
+        "code_sha256": "45e8ced6b82176c67d00ef2ee31f31d36cbb439fa1fdf86cae70802af7b11772",
+        "configuration": {
+          "time_policy": "created_at",
+          "ranking": "hybrid",
+          "mode": "retrieval",
+          "top_k": 50,
+          "limit": 2000,
+          "seed": 42,
+          "cohort": "reachable",
+          "split": {
+            "version": "campaign-components-v1",
+            "seed": 42,
+            "test_fraction": 0.3,
+            "side": "dev"
+          },
+          "embedding": {
+            "model": "nomic-embed-text",
+            "model_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+            "prefix": "clustering: "
+          },
+          "pair": null
+        },
+        "sampling_population_size": 9980,
+        "coverage": {
+          "numerator": 12443,
+          "denominator": 45169,
+          "value": 0.27547654364719165
+        },
+        "fingerprint": "aad3d6101e895e90c885d0423951ac632f862ebeb59ff6d60d6fd7ba87ee91b5",
+        "selected_ids": {
+          "count": 2000,
+          "sha256": "1e01562eab230ef2e3d671b08f8db59479d95f6620e81fe0dc5e9289efcad047",
+          "first": [
+            625274,
+            325168,
+            319746,
+            251919,
+            643683
+          ]
+        }
+      },
+      "summary": {
+        "sample": {
+          "recorded": 2000,
+          "ranked": 2000,
+          "reference_recovery_denominator": 2000,
+          "pool_errors": 0,
+          "reachability": {
+            "reachable": 2000
+          },
+          "outcomes": {
+            "reference_retrieved": 1970,
+            "retrieval_miss": 30
+          }
+        },
+        "retrieval": {
+          "mrr@20": {
+            "numerator": 1545.8445449545284,
+            "denominator": 2000,
+            "value": 0.7729222724772642
+          },
+          "ranking_latency": {
+            "mean_seconds": {
+              "numerator": 1151.9543986409974,
+              "denominator": 2000,
+              "value": 0.5759771993204987
+            },
+            "median_seconds": 0.5276113744999407,
+            "max_seconds": 4.848457624999924
+          },
+          "pool_selection_latency": {
+            "mean_seconds": {
+              "numerator": 38.88511511300085,
+              "denominator": 2000,
+              "value": 0.019442557556500425
+            },
+            "median_seconds": 0.010692708500045,
+            "max_seconds": 0.7526539160000993
+          },
+          "hit@15": {
+            "numerator": 1957,
+            "denominator": 2000,
+            "value": 0.9785
+          },
+          "micro_known_target_recall@15": {
+            "numerator": 2727,
+            "denominator": 2942,
+            "value": 0.9269204622705642
+          },
+          "macro_known_target_recall@15": {
+            "numerator": 1924.6626984126988,
+            "denominator": 2000,
+            "value": 0.9623313492063494
+          },
+          "hit@20": {
+            "numerator": 1970,
+            "denominator": 2000,
+            "value": 0.985
+          },
+          "micro_known_target_recall@20": {
+            "numerator": 2779,
+            "denominator": 2942,
+            "value": 0.9445955132562882
+          },
+          "macro_known_target_recall@20": {
+            "numerator": 1943.7773809523815,
+            "denominator": 2000,
+            "value": 0.9718886904761908
+          }
+        },
+        "coverage": {
+          "numerator": 12443,
+          "denominator": 45169,
+          "value": 0.27547654364719165
+        }
+      }
+    },
+    "final-dev-created_at-hybrid-gated-cosine-controls": {
+      "manifest": {
+        "dataset_sha256": "cecc9364038dd0c79b32e637e87f651ac80c780fd41df424bb388c79aecf07f8",
+        "source_snapshot": "petitions_2015.01.01-2026.10.31.json",
+        "corpus_sha256": "52cad2eaf72fb46964ea531dddd1d2fad2071ca66965e25e031e2a2d846d7728",
+        "labels_sha256": "f6ce65cf07383ea427c1317af0eee155f68534dc86285be627de0946b08b193b",
+        "artifacts_version": "recorded-interval-v2",
+        "parser_version": "parliament-reference-v1",
+        "retriever_version": "hybrid-rrf-v1;k=30;.5*bm25f+1*dense_full+.5*dense_action;depth=200",
+        "tokenizer_version": "unicode-word-casefold-v1",
+        "code_sha256": "6dfe09077ddfc26b5442edb91e735cc53566211aaeba29e971493babc2a1d279",
+        "configuration": {
+          "time_policy": "created_at",
+          "ranking": "hybrid",
+          "mode": "gated",
+          "top_k": 50,
+          "limit": 2000,
+          "seed": 42,
+          "cohort": "controls",
+          "split": {
+            "version": "campaign-components-v1",
+            "seed": 42,
+            "test_fraction": 0.3,
+            "side": "dev"
+          },
+          "embedding": {
+            "model": "nomic-embed-text",
+            "model_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+            "prefix": "clustering: "
+          },
+          "pair": {
+            "provider": "cosine",
+            "model": "nomic-embed-text",
+            "model_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+            "prefix": "clustering: ",
+            "schema_version": "cosine-nomic-clustering-full-v1",
+            "shortlist_size": 5,
+            "threshold": 0.92,
+            "keep": 5
+          }
+        },
+        "sampling_population_size": 29765,
+        "coverage": {
+          "numerator": 12443,
+          "denominator": 45169,
+          "value": 0.27547654364719165
+        },
+        "fingerprint": "77904c3a1eaf06acc5e9d7d812dda4252df90a91c23ecca23cb28d043069dfd9",
+        "selected_ids": {
+          "count": 2000,
+          "sha256": "b189d59ed710532b279ee55fee186b61691eb11c106711696d7ecbc29b752c4e",
+          "first": [
+            724253,
+            759089,
+            176453,
+            131108,
+            169983
+          ]
+        }
+      },
+      "summary": {
+        "sample": {
+          "recorded": 2000,
+          "ranked": 2000,
+          "reference_recovery_denominator": 0,
+          "pool_errors": 0,
+          "reachability": {
+            "control": 2000
+          },
+          "outcomes": {
+            "control_clear": 1930,
+            "empty_shortlist": 7,
+            "control_flagged": 63
+          }
+        },
+        "retrieval": {
+          "mrr@20": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "ranking_latency": {
+            "mean_seconds": {
+              "numerator": 639.6223328419993,
+              "denominator": 2000,
+              "value": 0.31981116642099966
+            },
+            "median_seconds": 0.36953935399995697,
+            "max_seconds": 1.6342710000000125
+          },
+          "pool_selection_latency": {
+            "mean_seconds": {
+              "numerator": 16.852801060999255,
+              "denominator": 2000,
+              "value": 0.008426400530499627
+            },
+            "median_seconds": 0.006735375000005206,
+            "max_seconds": 0.5771862920000004
+          },
+          "hit@15": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "micro_known_target_recall@15": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "macro_known_target_recall@15": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "hit@20": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "micro_known_target_recall@20": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "macro_known_target_recall@20": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          }
+        },
+        "pair": {
+          "statuses": {
+            "completed": 1993,
+            "empty_shortlist": 7
+          },
+          "attempts": 1993,
+          "completed": 1993,
+          "assessed_reachable_queries": 0,
+          "unassessed_reachable_queries": 0,
+          "end_to_end_reference_recovery": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "confirmed_recovery_share_of_reachable": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "conditional_pair_reference_recovery": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "end_to_end_including_uncertain": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "conditional_including_uncertain": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "uncertainty": {
+            "numerator": 0,
+            "denominator": 1993,
+            "value": 0.0
+          },
+          "latency": {
+            "mean_seconds": {
+              "numerator": 0.4128367650006859,
+              "denominator": 1993,
+              "value": 0.00020714338434555237
+            },
+            "median_seconds": 0.00020433300005606725,
+            "max_seconds": 0.0006200420000368467
+          },
+          "queries_with_same_action": {
+            "numerator": 63,
+            "denominator": 1993,
+            "value": 0.03161063723030607
+          },
+          "same_action_returns_per_query": {
+            "numerator": 71,
+            "denominator": 1993,
+            "value": 0.03562468640240843
+          },
+          "uncited_share_of_same_action_returns": {
+            "numerator": 71,
+            "denominator": 71,
+            "value": 1.0
+          },
+          "queries_with_uncited_same_action": {
+            "numerator": 63,
+            "denominator": 1993,
+            "value": 0.03161063723030607
+          },
+          "provider_unavailable": {
+            "numerator": 0,
+            "denominator": 1993,
+            "value": 0.0
+          },
+          "invalid_response": {
+            "numerator": 0,
+            "denominator": 1993,
+            "value": 0.0
+          },
+          "timeout": {
+            "numerator": 0,
+            "denominator": 1993,
+            "value": 0.0
+          }
+        },
+        "coverage": {
+          "numerator": 12443,
+          "denominator": 45169,
+          "value": 0.27547654364719165
+        }
+      }
+    },
+    "final-dev-created_at-hybrid-gated-cosine-reachable": {
+      "manifest": {
+        "dataset_sha256": "cecc9364038dd0c79b32e637e87f651ac80c780fd41df424bb388c79aecf07f8",
+        "source_snapshot": "petitions_2015.01.01-2026.10.31.json",
+        "corpus_sha256": "52cad2eaf72fb46964ea531dddd1d2fad2071ca66965e25e031e2a2d846d7728",
+        "labels_sha256": "f6ce65cf07383ea427c1317af0eee155f68534dc86285be627de0946b08b193b",
+        "artifacts_version": "recorded-interval-v2",
+        "parser_version": "parliament-reference-v1",
+        "retriever_version": "hybrid-rrf-v1;k=30;.5*bm25f+1*dense_full+.5*dense_action;depth=200",
+        "tokenizer_version": "unicode-word-casefold-v1",
+        "code_sha256": "6dfe09077ddfc26b5442edb91e735cc53566211aaeba29e971493babc2a1d279",
+        "configuration": {
+          "time_policy": "created_at",
+          "ranking": "hybrid",
+          "mode": "gated",
+          "top_k": 50,
+          "limit": 2000,
+          "seed": 42,
+          "cohort": "reachable",
+          "split": {
+            "version": "campaign-components-v1",
+            "seed": 42,
+            "test_fraction": 0.3,
+            "side": "dev"
+          },
+          "embedding": {
+            "model": "nomic-embed-text",
+            "model_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+            "prefix": "clustering: "
+          },
+          "pair": {
+            "provider": "cosine",
+            "model": "nomic-embed-text",
+            "model_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+            "prefix": "clustering: ",
+            "schema_version": "cosine-nomic-clustering-full-v1",
+            "shortlist_size": 5,
+            "threshold": 0.92,
+            "keep": 5
+          }
+        },
+        "sampling_population_size": 9980,
+        "coverage": {
+          "numerator": 12443,
+          "denominator": 45169,
+          "value": 0.27547654364719165
+        },
+        "fingerprint": "fa9f673aa2bc64d3869530fa85eaa017a711ed7242da53be5c7fd30406a8cbea",
+        "selected_ids": {
+          "count": 2000,
+          "sha256": "1e01562eab230ef2e3d671b08f8db59479d95f6620e81fe0dc5e9289efcad047",
+          "first": [
+            625274,
+            325168,
+            319746,
+            251919,
+            643683
+          ]
+        }
+      },
+      "summary": {
+        "sample": {
+          "recorded": 2000,
+          "ranked": 2000,
+          "reference_recovery_denominator": 2000,
+          "pool_errors": 0,
+          "reachability": {
+            "reachable": 2000
+          },
+          "outcomes": {
+            "pair_rejection": 1703,
+            "reference_recovered": 267,
+            "retrieval_miss": 30
+          }
+        },
+        "retrieval": {
+          "mrr@20": {
+            "numerator": 1545.8445449545284,
+            "denominator": 2000,
+            "value": 0.7729222724772642
+          },
+          "ranking_latency": {
+            "mean_seconds": {
+              "numerator": 574.2647708159988,
+              "denominator": 2000,
+              "value": 0.2871323854079994
+            },
+            "median_seconds": 0.3263157705000026,
+            "max_seconds": 0.7862297079999507
+          },
+          "pool_selection_latency": {
+            "mean_seconds": {
+              "numerator": 16.584512932000656,
+              "denominator": 2000,
+              "value": 0.008292256466000328
+            },
+            "median_seconds": 0.006428770499987024,
+            "max_seconds": 0.2977181249999603
+          },
+          "hit@15": {
+            "numerator": 1957,
+            "denominator": 2000,
+            "value": 0.9785
+          },
+          "micro_known_target_recall@15": {
+            "numerator": 2727,
+            "denominator": 2942,
+            "value": 0.9269204622705642
+          },
+          "macro_known_target_recall@15": {
+            "numerator": 1924.6626984126988,
+            "denominator": 2000,
+            "value": 0.9623313492063494
+          },
+          "hit@20": {
+            "numerator": 1970,
+            "denominator": 2000,
+            "value": 0.985
+          },
+          "micro_known_target_recall@20": {
+            "numerator": 2779,
+            "denominator": 2942,
+            "value": 0.9445955132562882
+          },
+          "macro_known_target_recall@20": {
+            "numerator": 1943.7773809523815,
+            "denominator": 2000,
+            "value": 0.9718886904761908
+          }
+        },
+        "pair": {
+          "statuses": {
+            "completed": 2000
+          },
+          "attempts": 2000,
+          "completed": 2000,
+          "assessed_reachable_queries": 2000,
+          "unassessed_reachable_queries": 0,
+          "end_to_end_reference_recovery": {
+            "numerator": 267,
+            "denominator": 2000,
+            "value": 0.1335
+          },
+          "confirmed_recovery_share_of_reachable": {
+            "numerator": 267,
+            "denominator": 2000,
+            "value": 0.1335
+          },
+          "conditional_pair_reference_recovery": {
+            "numerator": 267,
+            "denominator": 1970,
+            "value": 0.13553299492385787
+          },
+          "end_to_end_including_uncertain": {
+            "numerator": 267,
+            "denominator": 2000,
+            "value": 0.1335
+          },
+          "conditional_including_uncertain": {
+            "numerator": 267,
+            "denominator": 1970,
+            "value": 0.13553299492385787
+          },
+          "uncertainty": {
+            "numerator": 0,
+            "denominator": 2000,
+            "value": 0.0
+          },
+          "latency": {
+            "mean_seconds": {
+              "numerator": 0.3529801819996057,
+              "denominator": 2000,
+              "value": 0.00017649009099980284
+            },
+            "median_seconds": 0.00017333300000998975,
+            "max_seconds": 0.00045370899999852554
+          },
+          "queries_with_same_action": {
+            "numerator": 314,
+            "denominator": 2000,
+            "value": 0.157
+          },
+          "same_action_returns_per_query": {
+            "numerator": 363,
+            "denominator": 2000,
+            "value": 0.1815
+          },
+          "uncited_share_of_same_action_returns": {
+            "numerator": 84,
+            "denominator": 363,
+            "value": 0.23140495867768596
+          },
+          "queries_with_uncited_same_action": {
+            "numerator": 72,
+            "denominator": 2000,
+            "value": 0.036
+          },
+          "provider_unavailable": {
+            "numerator": 0,
+            "denominator": 2000,
+            "value": 0.0
+          },
+          "invalid_response": {
+            "numerator": 0,
+            "denominator": 2000,
+            "value": 0.0
+          },
+          "timeout": {
+            "numerator": 0,
+            "denominator": 2000,
+            "value": 0.0
+          }
+        },
+        "coverage": {
+          "numerator": 12443,
+          "denominator": 45169,
+          "value": 0.27547654364719165
+        }
+      }
+    },
+    "final-dev-created_at-strict": {
+      "manifest": {
+        "dataset_sha256": "cecc9364038dd0c79b32e637e87f651ac80c780fd41df424bb388c79aecf07f8",
+        "source_snapshot": "petitions_2015.01.01-2026.10.31.json",
+        "corpus_sha256": "52cad2eaf72fb46964ea531dddd1d2fad2071ca66965e25e031e2a2d846d7728",
+        "labels_sha256": "f6ce65cf07383ea427c1317af0eee155f68534dc86285be627de0946b08b193b",
+        "artifacts_version": "recorded-interval-v2",
+        "parser_version": "parliament-reference-v1",
+        "retriever_version": "strict-bm25-v1",
+        "tokenizer_version": "unicode-word-casefold-v1",
+        "code_sha256": "743c31a6a61403e5f127e481358e0ff2cec705e3cd9ec5ee8534e8b6ccfe83f6",
+        "configuration": {
+          "time_policy": "created_at",
+          "ranking": "strict",
+          "mode": "retrieval",
+          "top_k": 50,
+          "limit": 2000,
+          "seed": 42,
+          "cohort": "reachable",
+          "split": {
+            "version": "campaign-components-v1",
+            "seed": 42,
+            "test_fraction": 0.3,
+            "side": "dev"
+          },
+          "embedding": null,
+          "pair": null
+        },
+        "sampling_population_size": 9980,
+        "coverage": {
+          "numerator": 12443,
+          "denominator": 45169,
+          "value": 0.27547654364719165
+        },
+        "fingerprint": "2a53260e69bd0ca205b4011b61e894da5cead278c77b7da6cabe035359feccba",
+        "selected_ids": {
+          "count": 2000,
+          "sha256": "1e01562eab230ef2e3d671b08f8db59479d95f6620e81fe0dc5e9289efcad047",
+          "first": [
+            625274,
+            325168,
+            319746,
+            251919,
+            643683
+          ]
+        }
+      },
+      "summary": {
+        "sample": {
+          "recorded": 2000,
+          "ranked": 2000,
+          "reference_recovery_denominator": 2000,
+          "pool_errors": 0,
+          "reachability": {
+            "reachable": 2000
+          },
+          "outcomes": {
+            "reference_retrieved": 1690,
+            "retrieval_miss": 310
+          }
+        },
+        "retrieval": {
+          "mrr@20": {
+            "numerator": 1046.645922648905,
+            "denominator": 2000,
+            "value": 0.5233229613244526
+          },
+          "ranking_latency": {
+            "mean_seconds": {
+              "numerator": 326.59857685200035,
+              "denominator": 2000,
+              "value": 0.16329928842600017
+            },
+            "median_seconds": 0.15963683350001645,
+            "max_seconds": 0.8992168749999792
+          },
+          "pool_selection_latency": {
+            "mean_seconds": {
+              "numerator": 27.08500155900093,
+              "denominator": 2000,
+              "value": 0.013542500779500465
+            },
+            "median_seconds": 0.011956249999997226,
+            "max_seconds": 0.1840014999999937
+          },
+          "hit@15": {
+            "numerator": 1630,
+            "denominator": 2000,
+            "value": 0.815
+          },
+          "micro_known_target_recall@15": {
+            "numerator": 2067,
+            "denominator": 2942,
+            "value": 0.7025832766825288
+          },
+          "macro_known_target_recall@15": {
+            "numerator": 1511.962301587302,
+            "denominator": 2000,
+            "value": 0.7559811507936509
+          },
+          "hit@20": {
+            "numerator": 1690,
+            "denominator": 2000,
+            "value": 0.845
+          },
+          "micro_known_target_recall@20": {
+            "numerator": 2187,
+            "denominator": 2942,
+            "value": 0.7433718558803535
+          },
+          "macro_known_target_recall@20": {
+            "numerator": 1579.7519841269846,
+            "denominator": 2000,
+            "value": 0.7898759920634922
+          }
+        },
+        "coverage": {
+          "numerator": 12443,
+          "denominator": 45169,
+          "value": 0.27547654364719165
+        }
+      }
+    },
+    "final-dev-rejected_at-bm25f": {
+      "manifest": {
+        "dataset_sha256": "cecc9364038dd0c79b32e637e87f651ac80c780fd41df424bb388c79aecf07f8",
+        "source_snapshot": "petitions_2015.01.01-2026.10.31.json",
+        "corpus_sha256": "52cad2eaf72fb46964ea531dddd1d2fad2071ca66965e25e031e2a2d846d7728",
+        "labels_sha256": "f6ce65cf07383ea427c1317af0eee155f68534dc86285be627de0946b08b193b",
+        "artifacts_version": "recorded-interval-v2",
+        "parser_version": "parliament-reference-v1",
+        "retriever_version": "bm25f-stopword-porter-v1;k1=1.2;b=.9;w=5,1,.5;qw=2,1,1",
+        "tokenizer_version": "unicode-word-casefold-v1",
+        "code_sha256": "743c31a6a61403e5f127e481358e0ff2cec705e3cd9ec5ee8534e8b6ccfe83f6",
+        "configuration": {
+          "time_policy": "rejected_at",
+          "ranking": "bm25f",
+          "mode": "retrieval",
+          "top_k": 50,
+          "limit": 2000,
+          "seed": 42,
+          "cohort": "reachable",
+          "split": {
+            "version": "campaign-components-v1",
+            "seed": 42,
+            "test_fraction": 0.3,
+            "side": "dev"
+          },
+          "embedding": null,
+          "pair": null
+        },
+        "sampling_population_size": 16077,
+        "coverage": {
+          "numerator": 19662,
+          "denominator": 45169,
+          "value": 0.43529854546259605
+        },
+        "fingerprint": "c6382f4dcb7698b5daebd6c5386fa1813b99261bb6f6a3351b3b1e7059d36e37",
+        "selected_ids": {
+          "count": 2000,
+          "sha256": "92fb3670fdf515237c54eb01f146b8ddf5d00b37f3b126e4d31f74b33d147fbb",
+          "first": [
+            625274,
+            583001,
+            325168,
+            144642,
+            319746
+          ]
+        }
+      },
+      "summary": {
+        "sample": {
+          "recorded": 2000,
+          "ranked": 2000,
+          "reference_recovery_denominator": 2000,
+          "pool_errors": 0,
+          "reachability": {
+            "reachable": 2000
+          },
+          "outcomes": {
+            "reference_retrieved": 1902,
+            "retrieval_miss": 98
+          }
+        },
+        "retrieval": {
+          "mrr@20": {
+            "numerator": 1403.8182400459875,
+            "denominator": 2000,
+            "value": 0.7019091200229938
+          },
+          "ranking_latency": {
+            "mean_seconds": {
+              "numerator": 546.563968343,
+              "denominator": 2000,
+              "value": 0.2732819841715
+            },
+            "median_seconds": 0.26634058349998213,
+            "max_seconds": 1.7206664160000003
+          },
+          "pool_selection_latency": {
+            "mean_seconds": {
+              "numerator": 28.972770361998407,
+              "denominator": 2000,
+              "value": 0.014486385180999203
+            },
+            "median_seconds": 0.011175229499997386,
+            "max_seconds": 0.31495129099999986
+          },
+          "hit@15": {
+            "numerator": 1877,
+            "denominator": 2000,
+            "value": 0.9385
+          },
+          "micro_known_target_recall@15": {
+            "numerator": 2788,
+            "denominator": 3457,
+            "value": 0.8064796065953138
+          },
+          "macro_known_target_recall@15": {
+            "numerator": 1769.347771672772,
+            "denominator": 2000,
+            "value": 0.8846738858363861
+          },
+          "hit@20": {
+            "numerator": 1902,
+            "denominator": 2000,
+            "value": 0.951
+          },
+          "micro_known_target_recall@20": {
+            "numerator": 2912,
+            "denominator": 3457,
+            "value": 0.8423488573908012
+          },
+          "macro_known_target_recall@20": {
+            "numerator": 1817.0517399267408,
+            "denominator": 2000,
+            "value": 0.9085258699633704
+          }
+        },
+        "coverage": {
+          "numerator": 19662,
+          "denominator": 45169,
+          "value": 0.43529854546259605
+        }
+      }
+    },
+    "final-dev-rejected_at-dense": {
+      "manifest": {
+        "dataset_sha256": "cecc9364038dd0c79b32e637e87f651ac80c780fd41df424bb388c79aecf07f8",
+        "source_snapshot": "petitions_2015.01.01-2026.10.31.json",
+        "corpus_sha256": "52cad2eaf72fb46964ea531dddd1d2fad2071ca66965e25e031e2a2d846d7728",
+        "labels_sha256": "f6ce65cf07383ea427c1317af0eee155f68534dc86285be627de0946b08b193b",
+        "artifacts_version": "recorded-interval-v2",
+        "parser_version": "parliament-reference-v1",
+        "retriever_version": "dense-nomic-clustering-full-v1",
+        "tokenizer_version": "unicode-word-casefold-v1",
+        "code_sha256": "743c31a6a61403e5f127e481358e0ff2cec705e3cd9ec5ee8534e8b6ccfe83f6",
+        "configuration": {
+          "time_policy": "rejected_at",
+          "ranking": "dense",
+          "mode": "retrieval",
+          "top_k": 50,
+          "limit": 2000,
+          "seed": 42,
+          "cohort": "reachable",
+          "split": {
+            "version": "campaign-components-v1",
+            "seed": 42,
+            "test_fraction": 0.3,
+            "side": "dev"
+          },
+          "embedding": {
+            "model": "nomic-embed-text",
+            "model_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+            "prefix": "clustering: "
+          },
+          "pair": null
+        },
+        "sampling_population_size": 16077,
+        "coverage": {
+          "numerator": 19662,
+          "denominator": 45169,
+          "value": 0.43529854546259605
+        },
+        "fingerprint": "0e789b1341319cb04de92afad19e19b088094a49a65b2032a1b794f70117d051",
+        "selected_ids": {
+          "count": 2000,
+          "sha256": "92fb3670fdf515237c54eb01f146b8ddf5d00b37f3b126e4d31f74b33d147fbb",
+          "first": [
+            625274,
+            583001,
+            325168,
+            144642,
+            319746
+          ]
+        }
+      },
+      "summary": {
+        "sample": {
+          "recorded": 2000,
+          "ranked": 2000,
+          "reference_recovery_denominator": 2000,
+          "pool_errors": 0,
+          "reachability": {
+            "reachable": 2000
+          },
+          "outcomes": {
+            "reference_retrieved": 1974,
+            "retrieval_miss": 26
+          }
+        },
+        "retrieval": {
+          "mrr@20": {
+            "numerator": 1623.407527293826,
+            "denominator": 2000,
+            "value": 0.811703763646913
+          },
+          "ranking_latency": {
+            "mean_seconds": {
+              "numerator": 1070.2725287399996,
+              "denominator": 2000,
+              "value": 0.5351362643699998
+            },
+            "median_seconds": 0.5443089164999151,
+            "max_seconds": 5.138511874999949
+          },
+          "pool_selection_latency": {
+            "mean_seconds": {
+              "numerator": 43.48913946699858,
+              "denominator": 2000,
+              "value": 0.02174456973349929
+            },
+            "median_seconds": 0.012837645499871542,
+            "max_seconds": 0.6942085840000232
+          },
+          "hit@15": {
+            "numerator": 1955,
+            "denominator": 2000,
+            "value": 0.9775
+          },
+          "micro_known_target_recall@15": {
+            "numerator": 3105,
+            "denominator": 3457,
+            "value": 0.898177610645068
+          },
+          "macro_known_target_recall@15": {
+            "numerator": 1907.1287851037848,
+            "denominator": 2000,
+            "value": 0.9535643925518924
+          },
+          "hit@20": {
+            "numerator": 1974,
+            "denominator": 2000,
+            "value": 0.987
+          },
+          "micro_known_target_recall@20": {
+            "numerator": 3185,
+            "denominator": 3457,
+            "value": 0.9213190627711889
+          },
+          "macro_known_target_recall@20": {
+            "numerator": 1935.0573565323573,
+            "denominator": 2000,
+            "value": 0.9675286782661786
+          }
+        },
+        "coverage": {
+          "numerator": 19662,
+          "denominator": 45169,
+          "value": 0.43529854546259605
+        }
+      }
+    },
+    "final-dev-rejected_at-hybrid": {
+      "manifest": {
+        "dataset_sha256": "cecc9364038dd0c79b32e637e87f651ac80c780fd41df424bb388c79aecf07f8",
+        "source_snapshot": "petitions_2015.01.01-2026.10.31.json",
+        "corpus_sha256": "52cad2eaf72fb46964ea531dddd1d2fad2071ca66965e25e031e2a2d846d7728",
+        "labels_sha256": "f6ce65cf07383ea427c1317af0eee155f68534dc86285be627de0946b08b193b",
+        "artifacts_version": "recorded-interval-v2",
+        "parser_version": "parliament-reference-v1",
+        "retriever_version": "hybrid-rrf-v1;k=30;.5*bm25f+1*dense_full+.5*dense_action;depth=200",
+        "tokenizer_version": "unicode-word-casefold-v1",
+        "code_sha256": "45e8ced6b82176c67d00ef2ee31f31d36cbb439fa1fdf86cae70802af7b11772",
+        "configuration": {
+          "time_policy": "rejected_at",
+          "ranking": "hybrid",
+          "mode": "retrieval",
+          "top_k": 50,
+          "limit": 2000,
+          "seed": 42,
+          "cohort": "reachable",
+          "split": {
+            "version": "campaign-components-v1",
+            "seed": 42,
+            "test_fraction": 0.3,
+            "side": "dev"
+          },
+          "embedding": {
+            "model": "nomic-embed-text",
+            "model_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+            "prefix": "clustering: "
+          },
+          "pair": null
+        },
+        "sampling_population_size": 16077,
+        "coverage": {
+          "numerator": 19662,
+          "denominator": 45169,
+          "value": 0.43529854546259605
+        },
+        "fingerprint": "ece1a2bbfbe1c51d74fee489b941ec6d302aca5384fe7642a2091a13c98527ed",
+        "selected_ids": {
+          "count": 2000,
+          "sha256": "92fb3670fdf515237c54eb01f146b8ddf5d00b37f3b126e4d31f74b33d147fbb",
+          "first": [
+            625274,
+            583001,
+            325168,
+            144642,
+            319746
+          ]
+        }
+      },
+      "summary": {
+        "sample": {
+          "recorded": 2000,
+          "ranked": 2000,
+          "reference_recovery_denominator": 2000,
+          "pool_errors": 0,
+          "reachability": {
+            "reachable": 2000
+          },
+          "outcomes": {
+            "reference_retrieved": 1973,
+            "retrieval_miss": 27
+          }
+        },
+        "retrieval": {
+          "mrr@20": {
+            "numerator": 1613.4163187088093,
+            "denominator": 2000,
+            "value": 0.8067081593544047
+          },
+          "ranking_latency": {
+            "mean_seconds": {
+              "numerator": 1154.2726151299998,
+              "denominator": 2000,
+              "value": 0.5771363075649999
+            },
+            "median_seconds": 0.5219035830000109,
+            "max_seconds": 3.907367708000038
+          },
+          "pool_selection_latency": {
+            "mean_seconds": {
+              "numerator": 39.00494160299766,
+              "denominator": 2000,
+              "value": 0.01950247080149883
+            },
+            "median_seconds": 0.010862645999985432,
+            "max_seconds": 1.1359651669999948
+          },
+          "hit@15": {
+            "numerator": 1960,
+            "denominator": 2000,
+            "value": 0.98
+          },
+          "micro_known_target_recall@15": {
+            "numerator": 3113,
+            "denominator": 3457,
+            "value": 0.90049175585768
+          },
+          "macro_known_target_recall@15": {
+            "numerator": 1913.0069597069607,
+            "denominator": 2000,
+            "value": 0.9565034798534804
+          },
+          "hit@20": {
+            "numerator": 1973,
+            "denominator": 2000,
+            "value": 0.9865
+          },
+          "micro_known_target_recall@20": {
+            "numerator": 3202,
+            "denominator": 3457,
+            "value": 0.9262366213479896
+          },
+          "macro_known_target_recall@20": {
+            "numerator": 1938.6572954822964,
+            "denominator": 2000,
+            "value": 0.9693286477411482
+          }
+        },
+        "coverage": {
+          "numerator": 19662,
+          "denominator": 45169,
+          "value": 0.43529854546259605
+        }
+      }
+    },
+    "final-dev-rejected_at-strict": {
+      "manifest": {
+        "dataset_sha256": "cecc9364038dd0c79b32e637e87f651ac80c780fd41df424bb388c79aecf07f8",
+        "source_snapshot": "petitions_2015.01.01-2026.10.31.json",
+        "corpus_sha256": "52cad2eaf72fb46964ea531dddd1d2fad2071ca66965e25e031e2a2d846d7728",
+        "labels_sha256": "f6ce65cf07383ea427c1317af0eee155f68534dc86285be627de0946b08b193b",
+        "artifacts_version": "recorded-interval-v2",
+        "parser_version": "parliament-reference-v1",
+        "retriever_version": "strict-bm25-v1",
+        "tokenizer_version": "unicode-word-casefold-v1",
+        "code_sha256": "743c31a6a61403e5f127e481358e0ff2cec705e3cd9ec5ee8534e8b6ccfe83f6",
+        "configuration": {
+          "time_policy": "rejected_at",
+          "ranking": "strict",
+          "mode": "retrieval",
+          "top_k": 50,
+          "limit": 2000,
+          "seed": 42,
+          "cohort": "reachable",
+          "split": {
+            "version": "campaign-components-v1",
+            "seed": 42,
+            "test_fraction": 0.3,
+            "side": "dev"
+          },
+          "embedding": null,
+          "pair": null
+        },
+        "sampling_population_size": 16077,
+        "coverage": {
+          "numerator": 19662,
+          "denominator": 45169,
+          "value": 0.43529854546259605
+        },
+        "fingerprint": "91ac085929b8ff1c1fd2ec5bbc2e4d50ab5fa8efba2b3ff83ddd66598d114b5a",
+        "selected_ids": {
+          "count": 2000,
+          "sha256": "92fb3670fdf515237c54eb01f146b8ddf5d00b37f3b126e4d31f74b33d147fbb",
+          "first": [
+            625274,
+            583001,
+            325168,
+            144642,
+            319746
+          ]
+        }
+      },
+      "summary": {
+        "sample": {
+          "recorded": 2000,
+          "ranked": 2000,
+          "reference_recovery_denominator": 2000,
+          "pool_errors": 0,
+          "reachability": {
+            "reachable": 2000
+          },
+          "outcomes": {
+            "reference_retrieved": 1768,
+            "retrieval_miss": 232
+          }
+        },
+        "retrieval": {
+          "mrr@20": {
+            "numerator": 1182.3578224192393,
+            "denominator": 2000,
+            "value": 0.5911789112096196
+          },
+          "ranking_latency": {
+            "mean_seconds": {
+              "numerator": 329.66594641900025,
+              "denominator": 2000,
+              "value": 0.16483297320950013
+            },
+            "median_seconds": 0.15942064549999202,
+            "max_seconds": 0.7349447910000038
+          },
+          "pool_selection_latency": {
+            "mean_seconds": {
+              "numerator": 26.70811966099977,
+              "denominator": 2000,
+              "value": 0.013354059830499886
+            },
+            "median_seconds": 0.011926666499988414,
+            "max_seconds": 0.12338033300000006
+          },
+          "hit@15": {
+            "numerator": 1723,
+            "denominator": 2000,
+            "value": 0.8615
+          },
+          "micro_known_target_recall@15": {
+            "numerator": 2377,
+            "denominator": 3457,
+            "value": 0.6875903962973676
+          },
+          "macro_known_target_recall@15": {
+            "numerator": 1553.3300366300368,
+            "denominator": 2000,
+            "value": 0.7766650183150184
+          },
+          "hit@20": {
+            "numerator": 1768,
+            "denominator": 2000,
+            "value": 0.884
+          },
+          "micro_known_target_recall@20": {
+            "numerator": 2522,
+            "denominator": 3457,
+            "value": 0.7295342782759618
+          },
+          "macro_known_target_recall@20": {
+            "numerator": 1619.4740842490844,
+            "denominator": 2000,
+            "value": 0.8097370421245422
+          }
+        },
+        "coverage": {
+          "numerator": 19662,
+          "denominator": 45169,
+          "value": 0.43529854546259605
+        }
+      }
+    },
+    "final-test-created_at-hybrid": {
+      "manifest": {
+        "dataset_sha256": "cecc9364038dd0c79b32e637e87f651ac80c780fd41df424bb388c79aecf07f8",
+        "source_snapshot": "petitions_2015.01.01-2026.10.31.json",
+        "corpus_sha256": "52cad2eaf72fb46964ea531dddd1d2fad2071ca66965e25e031e2a2d846d7728",
+        "labels_sha256": "f6ce65cf07383ea427c1317af0eee155f68534dc86285be627de0946b08b193b",
+        "artifacts_version": "recorded-interval-v2",
+        "parser_version": "parliament-reference-v1",
+        "retriever_version": "hybrid-rrf-v1;k=30;.5*bm25f+1*dense_full+.5*dense_action;depth=200",
+        "tokenizer_version": "unicode-word-casefold-v1",
+        "code_sha256": "743c31a6a61403e5f127e481358e0ff2cec705e3cd9ec5ee8534e8b6ccfe83f6",
+        "configuration": {
+          "time_policy": "created_at",
+          "ranking": "hybrid",
+          "mode": "retrieval",
+          "top_k": 50,
+          "limit": 2000,
+          "seed": 42,
+          "cohort": "reachable",
+          "split": {
+            "version": "campaign-components-v1",
+            "seed": 42,
+            "test_fraction": 0.3,
+            "side": "test"
+          },
+          "embedding": {
+            "model": "nomic-embed-text",
+            "model_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+            "prefix": "clustering: "
+          },
+          "pair": null
+        },
+        "sampling_population_size": 2463,
+        "coverage": {
+          "numerator": 12443,
+          "denominator": 45169,
+          "value": 0.27547654364719165
+        },
+        "fingerprint": "0a1c3aade48317913127f98ec84a1e9efa7cb1e7798b216daef5c1416abb320c",
+        "selected_ids": {
+          "count": 2000,
+          "sha256": "d1c9bde297f3fb008354de406ad7fe498a61d756e7a9eb8f94f61fb76802333c",
+          "first": [
+            246975,
+            651533,
+            249792,
+            250668,
+            723366
+          ]
+        }
+      },
+      "summary": {
+        "sample": {
+          "recorded": 2000,
+          "ranked": 2000,
+          "reference_recovery_denominator": 2000,
+          "pool_errors": 0,
+          "reachability": {
+            "reachable": 2000
+          },
+          "outcomes": {
+            "reference_retrieved": 1972,
+            "retrieval_miss": 28
+          }
+        },
+        "retrieval": {
+          "mrr@20": {
+            "numerator": 1519.904118915999,
+            "denominator": 2000,
+            "value": 0.7599520594579996
+          },
+          "ranking_latency": {
+            "mean_seconds": {
+              "numerator": 1131.5417667540012,
+              "denominator": 2000,
+              "value": 0.5657708833770005
+            },
+            "median_seconds": 0.5603002084999957,
+            "max_seconds": 4.136988834000022
+          },
+          "pool_selection_latency": {
+            "mean_seconds": {
+              "numerator": 41.96277700899858,
+              "denominator": 2000,
+              "value": 0.02098138850449929
+            },
+            "median_seconds": 0.012539937500037013,
+            "max_seconds": 0.8963281659999893
+          },
+          "hit@15": {
+            "numerator": 1952,
+            "denominator": 2000,
+            "value": 0.976
+          },
+          "micro_known_target_recall@15": {
+            "numerator": 2426,
+            "denominator": 3269,
+            "value": 0.7421229733863567
+          },
+          "macro_known_target_recall@15": {
+            "numerator": 1777.7083333333333,
+            "denominator": 2000,
+            "value": 0.8888541666666666
+          },
+          "hit@20": {
+            "numerator": 1972,
+            "denominator": 2000,
+            "value": 0.986
+          },
+          "micro_known_target_recall@20": {
+            "numerator": 2561,
+            "denominator": 3269,
+            "value": 0.7834200061180789
+          },
+          "macro_known_target_recall@20": {
+            "numerator": 1813.8666666666668,
+            "denominator": 2000,
+            "value": 0.9069333333333334
+          }
+        },
+        "coverage": {
+          "numerator": 12443,
+          "denominator": 45169,
+          "value": 0.27547654364719165
+        }
+      }
+    },
+    "final-test-created_at-hybrid-gated-cosine-controls": {
+      "manifest": {
+        "dataset_sha256": "cecc9364038dd0c79b32e637e87f651ac80c780fd41df424bb388c79aecf07f8",
+        "source_snapshot": "petitions_2015.01.01-2026.10.31.json",
+        "corpus_sha256": "52cad2eaf72fb46964ea531dddd1d2fad2071ca66965e25e031e2a2d846d7728",
+        "labels_sha256": "f6ce65cf07383ea427c1317af0eee155f68534dc86285be627de0946b08b193b",
+        "artifacts_version": "recorded-interval-v2",
+        "parser_version": "parliament-reference-v1",
+        "retriever_version": "hybrid-rrf-v1;k=30;.5*bm25f+1*dense_full+.5*dense_action;depth=200",
+        "tokenizer_version": "unicode-word-casefold-v1",
+        "code_sha256": "6dfe09077ddfc26b5442edb91e735cc53566211aaeba29e971493babc2a1d279",
+        "configuration": {
+          "time_policy": "created_at",
+          "ranking": "hybrid",
+          "mode": "gated",
+          "top_k": 50,
+          "limit": 2000,
+          "seed": 42,
+          "cohort": "controls",
+          "split": {
+            "version": "campaign-components-v1",
+            "seed": 42,
+            "test_fraction": 0.3,
+            "side": "test"
+          },
+          "embedding": {
+            "model": "nomic-embed-text",
+            "model_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+            "prefix": "clustering: "
+          },
+          "pair": {
+            "provider": "cosine",
+            "model": "nomic-embed-text",
+            "model_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+            "prefix": "clustering: ",
+            "schema_version": "cosine-nomic-clustering-full-v1",
+            "shortlist_size": 5,
+            "threshold": 0.92,
+            "keep": 5
+          }
+        },
+        "sampling_population_size": 12287,
+        "coverage": {
+          "numerator": 12443,
+          "denominator": 45169,
+          "value": 0.27547654364719165
+        },
+        "fingerprint": "52917a5bdf86939992ddba940523afd2bbcdfe95726102ef578bdf770c87cd9e",
+        "selected_ids": {
+          "count": 2000,
+          "sha256": "d5090dec75ff0c7e720f988d2b406b1dd927bdf904fc21186860ba87c8f31d1f",
+          "first": [
+            591866,
+            123446,
+            598896,
+            106948,
+            106312
+          ]
+        }
+      },
+      "summary": {
+        "sample": {
+          "recorded": 2000,
+          "ranked": 2000,
+          "reference_recovery_denominator": 0,
+          "pool_errors": 0,
+          "reachability": {
+            "control": 2000
+          },
+          "outcomes": {
+            "control_clear": 1933,
+            "empty_shortlist": 5,
+            "control_flagged": 62
+          }
+        },
+        "retrieval": {
+          "mrr@20": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "ranking_latency": {
+            "mean_seconds": {
+              "numerator": 638.1036585589998,
+              "denominator": 2000,
+              "value": 0.3190518292794999
+            },
+            "median_seconds": 0.3716619789999953,
+            "max_seconds": 1.7691948339999612
+          },
+          "pool_selection_latency": {
+            "mean_seconds": {
+              "numerator": 15.782016782997792,
+              "denominator": 2000,
+              "value": 0.007891008391498896
+            },
+            "median_seconds": 0.006717312999995784,
+            "max_seconds": 0.3407896669999957
+          },
+          "hit@15": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "micro_known_target_recall@15": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "macro_known_target_recall@15": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "hit@20": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "micro_known_target_recall@20": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "macro_known_target_recall@20": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          }
+        },
+        "pair": {
+          "statuses": {
+            "completed": 1995,
+            "empty_shortlist": 5
+          },
+          "attempts": 1995,
+          "completed": 1995,
+          "assessed_reachable_queries": 0,
+          "unassessed_reachable_queries": 0,
+          "end_to_end_reference_recovery": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "confirmed_recovery_share_of_reachable": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "conditional_pair_reference_recovery": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "end_to_end_including_uncertain": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "conditional_including_uncertain": {
+            "numerator": 0,
+            "denominator": 0,
+            "value": null
+          },
+          "uncertainty": {
+            "numerator": 0,
+            "denominator": 1995,
+            "value": 0.0
+          },
+          "latency": {
+            "mean_seconds": {
+              "numerator": 0.4289072969992449,
+              "denominator": 1995,
+              "value": 0.00021499112631541097
+            },
+            "median_seconds": 0.00020845800000302006,
+            "max_seconds": 0.005139124999971045
+          },
+          "queries_with_same_action": {
+            "numerator": 62,
+            "denominator": 1995,
+            "value": 0.03107769423558897
+          },
+          "same_action_returns_per_query": {
+            "numerator": 68,
+            "denominator": 1995,
+            "value": 0.034085213032581455
+          },
+          "uncited_share_of_same_action_returns": {
+            "numerator": 68,
+            "denominator": 68,
+            "value": 1.0
+          },
+          "queries_with_uncited_same_action": {
+            "numerator": 62,
+            "denominator": 1995,
+            "value": 0.03107769423558897
+          },
+          "provider_unavailable": {
+            "numerator": 0,
+            "denominator": 1995,
+            "value": 0.0
+          },
+          "invalid_response": {
+            "numerator": 0,
+            "denominator": 1995,
+            "value": 0.0
+          },
+          "timeout": {
+            "numerator": 0,
+            "denominator": 1995,
+            "value": 0.0
+          }
+        },
+        "coverage": {
+          "numerator": 12443,
+          "denominator": 45169,
+          "value": 0.27547654364719165
+        }
+      }
+    },
+    "final-test-created_at-hybrid-gated-cosine-reachable": {
+      "manifest": {
+        "dataset_sha256": "cecc9364038dd0c79b32e637e87f651ac80c780fd41df424bb388c79aecf07f8",
+        "source_snapshot": "petitions_2015.01.01-2026.10.31.json",
+        "corpus_sha256": "52cad2eaf72fb46964ea531dddd1d2fad2071ca66965e25e031e2a2d846d7728",
+        "labels_sha256": "f6ce65cf07383ea427c1317af0eee155f68534dc86285be627de0946b08b193b",
+        "artifacts_version": "recorded-interval-v2",
+        "parser_version": "parliament-reference-v1",
+        "retriever_version": "hybrid-rrf-v1;k=30;.5*bm25f+1*dense_full+.5*dense_action;depth=200",
+        "tokenizer_version": "unicode-word-casefold-v1",
+        "code_sha256": "6dfe09077ddfc26b5442edb91e735cc53566211aaeba29e971493babc2a1d279",
+        "configuration": {
+          "time_policy": "created_at",
+          "ranking": "hybrid",
+          "mode": "gated",
+          "top_k": 50,
+          "limit": 2000,
+          "seed": 42,
+          "cohort": "reachable",
+          "split": {
+            "version": "campaign-components-v1",
+            "seed": 42,
+            "test_fraction": 0.3,
+            "side": "test"
+          },
+          "embedding": {
+            "model": "nomic-embed-text",
+            "model_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+            "prefix": "clustering: "
+          },
+          "pair": {
+            "provider": "cosine",
+            "model": "nomic-embed-text",
+            "model_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+            "prefix": "clustering: ",
+            "schema_version": "cosine-nomic-clustering-full-v1",
+            "shortlist_size": 5,
+            "threshold": 0.92,
+            "keep": 5
+          }
+        },
+        "sampling_population_size": 2463,
+        "coverage": {
+          "numerator": 12443,
+          "denominator": 45169,
+          "value": 0.27547654364719165
+        },
+        "fingerprint": "513fad1d3cc5955fde4f5f6837df93ee01914a3e0cff5d09db2d31ca4892990a",
+        "selected_ids": {
+          "count": 2000,
+          "sha256": "d1c9bde297f3fb008354de406ad7fe498a61d756e7a9eb8f94f61fb76802333c",
+          "first": [
+            246975,
+            651533,
+            249792,
+            250668,
+            723366
+          ]
+        }
+      },
+      "summary": {
+        "sample": {
+          "recorded": 2000,
+          "ranked": 2000,
+          "reference_recovery_denominator": 2000,
+          "pool_errors": 0,
+          "reachability": {
+            "reachable": 2000
+          },
+          "outcomes": {
+            "pair_rejection": 1721,
+            "reference_recovered": 251,
+            "retrieval_miss": 28
+          }
+        },
+        "retrieval": {
+          "mrr@20": {
+            "numerator": 1519.904118915999,
+            "denominator": 2000,
+            "value": 0.7599520594579996
+          },
+          "ranking_latency": {
+            "mean_seconds": {
+              "numerator": 532.3594318179998,
+              "denominator": 2000,
+              "value": 0.2661797159089999
+            },
+            "median_seconds": 0.2976225835000079,
+            "max_seconds": 0.7530291670000224
+          },
+          "pool_selection_latency": {
+            "mean_seconds": {
+              "numerator": 18.218889651999596,
+              "denominator": 2000,
+              "value": 0.009109444825999798
+            },
+            "median_seconds": 0.006216478999956365,
+            "max_seconds": 0.3410004590000426
+          },
+          "hit@15": {
+            "numerator": 1952,
+            "denominator": 2000,
+            "value": 0.976
+          },
+          "micro_known_target_recall@15": {
+            "numerator": 2426,
+            "denominator": 3269,
+            "value": 0.7421229733863567
+          },
+          "macro_known_target_recall@15": {
+            "numerator": 1777.7083333333333,
+            "denominator": 2000,
+            "value": 0.8888541666666666
+          },
+          "hit@20": {
+            "numerator": 1972,
+            "denominator": 2000,
+            "value": 0.986
+          },
+          "micro_known_target_recall@20": {
+            "numerator": 2561,
+            "denominator": 3269,
+            "value": 0.7834200061180789
+          },
+          "macro_known_target_recall@20": {
+            "numerator": 1813.8666666666668,
+            "denominator": 2000,
+            "value": 0.9069333333333334
+          }
+        },
+        "pair": {
+          "statuses": {
+            "completed": 2000
+          },
+          "attempts": 2000,
+          "completed": 2000,
+          "assessed_reachable_queries": 2000,
+          "unassessed_reachable_queries": 0,
+          "end_to_end_reference_recovery": {
+            "numerator": 251,
+            "denominator": 2000,
+            "value": 0.1255
+          },
+          "confirmed_recovery_share_of_reachable": {
+            "numerator": 251,
+            "denominator": 2000,
+            "value": 0.1255
+          },
+          "conditional_pair_reference_recovery": {
+            "numerator": 251,
+            "denominator": 1972,
+            "value": 0.12728194726166328
+          },
+          "end_to_end_including_uncertain": {
+            "numerator": 251,
+            "denominator": 2000,
+            "value": 0.1255
+          },
+          "conditional_including_uncertain": {
+            "numerator": 251,
+            "denominator": 1972,
+            "value": 0.12728194726166328
+          },
+          "uncertainty": {
+            "numerator": 0,
+            "denominator": 2000,
+            "value": 0.0
+          },
+          "latency": {
+            "mean_seconds": {
+              "numerator": 0.341680872999111,
+              "denominator": 2000,
+              "value": 0.0001708404364995555
+            },
+            "median_seconds": 0.00016822950000516812,
+            "max_seconds": 0.00044450000001461376
+          },
+          "queries_with_same_action": {
+            "numerator": 314,
+            "denominator": 2000,
+            "value": 0.157
+          },
+          "same_action_returns_per_query": {
+            "numerator": 341,
+            "denominator": 2000,
+            "value": 0.1705
+          },
+          "uncited_share_of_same_action_returns": {
+            "numerator": 88,
+            "denominator": 341,
+            "value": 0.25806451612903225
+          },
+          "queries_with_uncited_same_action": {
+            "numerator": 80,
+            "denominator": 2000,
+            "value": 0.04
+          },
+          "provider_unavailable": {
+            "numerator": 0,
+            "denominator": 2000,
+            "value": 0.0
+          },
+          "invalid_response": {
+            "numerator": 0,
+            "denominator": 2000,
+            "value": 0.0
+          },
+          "timeout": {
+            "numerator": 0,
+            "denominator": 2000,
+            "value": 0.0
+          }
+        },
+        "coverage": {
+          "numerator": 12443,
+          "denominator": 45169,
+          "value": 0.27547654364719165
+        }
+      }
+    },
+    "final-test-created_at-strict": {
+      "manifest": {
+        "dataset_sha256": "cecc9364038dd0c79b32e637e87f651ac80c780fd41df424bb388c79aecf07f8",
+        "source_snapshot": "petitions_2015.01.01-2026.10.31.json",
+        "corpus_sha256": "52cad2eaf72fb46964ea531dddd1d2fad2071ca66965e25e031e2a2d846d7728",
+        "labels_sha256": "f6ce65cf07383ea427c1317af0eee155f68534dc86285be627de0946b08b193b",
+        "artifacts_version": "recorded-interval-v2",
+        "parser_version": "parliament-reference-v1",
+        "retriever_version": "strict-bm25-v1",
+        "tokenizer_version": "unicode-word-casefold-v1",
+        "code_sha256": "743c31a6a61403e5f127e481358e0ff2cec705e3cd9ec5ee8534e8b6ccfe83f6",
+        "configuration": {
+          "time_policy": "created_at",
+          "ranking": "strict",
+          "mode": "retrieval",
+          "top_k": 50,
+          "limit": 2000,
+          "seed": 42,
+          "cohort": "reachable",
+          "split": {
+            "version": "campaign-components-v1",
+            "seed": 42,
+            "test_fraction": 0.3,
+            "side": "test"
+          },
+          "embedding": null,
+          "pair": null
+        },
+        "sampling_population_size": 2463,
+        "coverage": {
+          "numerator": 12443,
+          "denominator": 45169,
+          "value": 0.27547654364719165
+        },
+        "fingerprint": "1bcdcaa8c85d86d8833e07ad22760511d85f45c953d106c6b2cd48fb30a6c300",
+        "selected_ids": {
+          "count": 2000,
+          "sha256": "d1c9bde297f3fb008354de406ad7fe498a61d756e7a9eb8f94f61fb76802333c",
+          "first": [
+            246975,
+            651533,
+            249792,
+            250668,
+            723366
+          ]
+        }
+      },
+      "summary": {
+        "sample": {
+          "recorded": 2000,
+          "ranked": 2000,
+          "reference_recovery_denominator": 2000,
+          "pool_errors": 0,
+          "reachability": {
+            "reachable": 2000
+          },
+          "outcomes": {
+            "reference_retrieved": 1764,
+            "retrieval_miss": 236
+          }
+        },
+        "retrieval": {
+          "mrr@20": {
+            "numerator": 1081.9216213954626,
+            "denominator": 2000,
+            "value": 0.5409608106977313
+          },
+          "ranking_latency": {
+            "mean_seconds": {
+              "numerator": 340.62194944499976,
+              "denominator": 2000,
+              "value": 0.17031097472249987
+            },
+            "median_seconds": 0.15763889549999988,
+            "max_seconds": 1.1376692910000088
+          },
+          "pool_selection_latency": {
+            "mean_seconds": {
+              "numerator": 29.067135561998946,
+              "denominator": 2000,
+              "value": 0.014533567780999472
+            },
+            "median_seconds": 0.012332125000014571,
+            "max_seconds": 0.18885649999999998
+          },
+          "hit@15": {
+            "numerator": 1707,
+            "denominator": 2000,
+            "value": 0.8535
+          },
+          "micro_known_target_recall@15": {
+            "numerator": 1979,
+            "denominator": 3269,
+            "value": 0.6053839094524319
+          },
+          "macro_known_target_recall@15": {
+            "numerator": 1503.3666666666666,
+            "denominator": 2000,
+            "value": 0.7516833333333333
+          },
+          "hit@20": {
+            "numerator": 1764,
+            "denominator": 2000,
+            "value": 0.882
+          },
+          "micro_known_target_recall@20": {
+            "numerator": 2116,
+            "denominator": 3269,
+            "value": 0.647292750076476
+          },
+          "macro_known_target_recall@20": {
+            "numerator": 1565.225,
+            "denominator": 2000,
+            "value": 0.7826124999999999
+          }
+        },
+        "coverage": {
+          "numerator": 12443,
+          "denominator": 45169,
+          "value": 0.27547654364719165
+        }
+      }
+    },
+    "final-test-rejected_at-hybrid": {
+      "manifest": {
+        "dataset_sha256": "cecc9364038dd0c79b32e637e87f651ac80c780fd41df424bb388c79aecf07f8",
+        "source_snapshot": "petitions_2015.01.01-2026.10.31.json",
+        "corpus_sha256": "52cad2eaf72fb46964ea531dddd1d2fad2071ca66965e25e031e2a2d846d7728",
+        "labels_sha256": "f6ce65cf07383ea427c1317af0eee155f68534dc86285be627de0946b08b193b",
+        "artifacts_version": "recorded-interval-v2",
+        "parser_version": "parliament-reference-v1",
+        "retriever_version": "hybrid-rrf-v1;k=30;.5*bm25f+1*dense_full+.5*dense_action;depth=200",
+        "tokenizer_version": "unicode-word-casefold-v1",
+        "code_sha256": "743c31a6a61403e5f127e481358e0ff2cec705e3cd9ec5ee8534e8b6ccfe83f6",
+        "configuration": {
+          "time_policy": "rejected_at",
+          "ranking": "hybrid",
+          "mode": "retrieval",
+          "top_k": 50,
+          "limit": 2000,
+          "seed": 42,
+          "cohort": "reachable",
+          "split": {
+            "version": "campaign-components-v1",
+            "seed": 42,
+            "test_fraction": 0.3,
+            "side": "test"
+          },
+          "embedding": {
+            "model": "nomic-embed-text",
+            "model_digest": "0a109f422b47e3a30ba2b10eca18548e944e8a23073ee3f3e947efcf3c45e59f",
+            "prefix": "clustering: "
+          },
+          "pair": null
+        },
+        "sampling_population_size": 3585,
+        "coverage": {
+          "numerator": 19662,
+          "denominator": 45169,
+          "value": 0.43529854546259605
+        },
+        "fingerprint": "b38e54cebfe3d0334f2a5c2be4d0425e09d68978605c2b11db431c27ae541866",
+        "selected_ids": {
+          "count": 2000,
+          "sha256": "6d8754ae9dc6baecb7206d0263c225f4d9ab70af7462410b28b4bd14d6d68653",
+          "first": [
+            246975,
+            651533,
+            249792,
+            250668,
+            723366
+          ]
+        }
+      },
+      "summary": {
+        "sample": {
+          "recorded": 2000,
+          "ranked": 2000,
+          "reference_recovery_denominator": 2000,
+          "pool_errors": 0,
+          "reachability": {
+            "reachable": 2000
+          },
+          "outcomes": {
+            "reference_retrieved": 1988,
+            "retrieval_miss": 12
+          }
+        },
+        "retrieval": {
+          "mrr@20": {
+            "numerator": 1607.7306373150398,
+            "denominator": 2000,
+            "value": 0.8038653186575199
+          },
+          "ranking_latency": {
+            "mean_seconds": {
+              "numerator": 1095.6658259340018,
+              "denominator": 2000,
+              "value": 0.5478329129670009
+            },
+            "median_seconds": 0.5542582494999806,
+            "max_seconds": 3.4880497090000517
+          },
+          "pool_selection_latency": {
+            "mean_seconds": {
+              "numerator": 41.99587637300148,
+              "denominator": 2000,
+              "value": 0.02099793818650074
+            },
+            "median_seconds": 0.01254625000001397,
+            "max_seconds": 0.7632736670000213
+          },
+          "hit@15": {
+            "numerator": 1982,
+            "denominator": 2000,
+            "value": 0.991
+          },
+          "micro_known_target_recall@15": {
+            "numerator": 2699,
+            "denominator": 3673,
+            "value": 0.7348216716580452
+          },
+          "macro_known_target_recall@15": {
+            "numerator": 1840.3440476190463,
+            "denominator": 2000,
+            "value": 0.9201720238095231
+          },
+          "hit@20": {
+            "numerator": 1988,
+            "denominator": 2000,
+            "value": 0.994
+          },
+          "micro_known_target_recall@20": {
+            "numerator": 2838,
+            "denominator": 3673,
+            "value": 0.7726653961339505
+          },
+          "macro_known_target_recall@20": {
+            "numerator": 1864.8869047619046,
+            "denominator": 2000,
+            "value": 0.9324434523809523
+          }
+        },
+        "coverage": {
+          "numerator": 19662,
+          "denominator": 45169,
+          "value": 0.43529854546259605
+        }
+      }
+    },
+    "final-test-rejected_at-strict": {
+      "manifest": {
+        "dataset_sha256": "cecc9364038dd0c79b32e637e87f651ac80c780fd41df424bb388c79aecf07f8",
+        "source_snapshot": "petitions_2015.01.01-2026.10.31.json",
+        "corpus_sha256": "52cad2eaf72fb46964ea531dddd1d2fad2071ca66965e25e031e2a2d846d7728",
+        "labels_sha256": "f6ce65cf07383ea427c1317af0eee155f68534dc86285be627de0946b08b193b",
+        "artifacts_version": "recorded-interval-v2",
+        "parser_version": "parliament-reference-v1",
+        "retriever_version": "strict-bm25-v1",
+        "tokenizer_version": "unicode-word-casefold-v1",
+        "code_sha256": "743c31a6a61403e5f127e481358e0ff2cec705e3cd9ec5ee8534e8b6ccfe83f6",
+        "configuration": {
+          "time_policy": "rejected_at",
+          "ranking": "strict",
+          "mode": "retrieval",
+          "top_k": 50,
+          "limit": 2000,
+          "seed": 42,
+          "cohort": "reachable",
+          "split": {
+            "version": "campaign-components-v1",
+            "seed": 42,
+            "test_fraction": 0.3,
+            "side": "test"
+          },
+          "embedding": null,
+          "pair": null
+        },
+        "sampling_population_size": 3585,
+        "coverage": {
+          "numerator": 19662,
+          "denominator": 45169,
+          "value": 0.43529854546259605
+        },
+        "fingerprint": "6a52f3af3a3d7defaeaa2dc3cf3f6102e33536f7c032d07298e3bc2c5644e481",
+        "selected_ids": {
+          "count": 2000,
+          "sha256": "6d8754ae9dc6baecb7206d0263c225f4d9ab70af7462410b28b4bd14d6d68653",
+          "first": [
+            246975,
+            651533,
+            249792,
+            250668,
+            723366
+          ]
+        }
+      },
+      "summary": {
+        "sample": {
+          "recorded": 2000,
+          "ranked": 2000,
+          "reference_recovery_denominator": 2000,
+          "pool_errors": 0,
+          "reachability": {
+            "reachable": 2000
+          },
+          "outcomes": {
+            "reference_retrieved": 1815,
+            "retrieval_miss": 185
+          }
+        },
+        "retrieval": {
+          "mrr@20": {
+            "numerator": 1192.7213758506716,
+            "denominator": 2000,
+            "value": 0.5963606879253358
+          },
+          "ranking_latency": {
+            "mean_seconds": {
+              "numerator": 339.09460839700034,
+              "denominator": 2000,
+              "value": 0.16954730419850017
+            },
+            "median_seconds": 0.15968989600000327,
+            "max_seconds": 1.4646847920000141
+          },
+          "pool_selection_latency": {
+            "mean_seconds": {
+              "numerator": 29.110020661001585,
+              "denominator": 2000,
+              "value": 0.014555010330500792
+            },
+            "median_seconds": 0.012721833499995228,
+            "max_seconds": 0.27478795800000455
+          },
+          "hit@15": {
+            "numerator": 1765,
+            "denominator": 2000,
+            "value": 0.8825
+          },
+          "micro_known_target_recall@15": {
+            "numerator": 2247,
+            "denominator": 3673,
+            "value": 0.6117615028586986
+          },
+          "macro_known_target_recall@15": {
+            "numerator": 1587.1249999999973,
+            "denominator": 2000,
+            "value": 0.7935624999999986
+          },
+          "hit@20": {
+            "numerator": 1815,
+            "denominator": 2000,
+            "value": 0.9075
+          },
+          "micro_known_target_recall@20": {
+            "numerator": 2416,
+            "denominator": 3673,
+            "value": 0.6577729376531446
+          },
+          "macro_known_target_recall@20": {
+            "numerator": 1650.2083333333317,
+            "denominator": 2000,
+            "value": 0.8251041666666659
+          }
+        },
+        "coverage": {
+          "numerator": 19662,
+          "denominator": 45169,
+          "value": 0.43529854546259605
+        }
+      }
+    }
+  }
+}

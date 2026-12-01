@@ -2,7 +2,7 @@ import os
 from configparser import ConfigParser
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parent
 CONFIG_PATH = Path(os.environ.get("APP_CONFIG", PROJECT_ROOT / "app.config"))
 
 _parser = ConfigParser()
