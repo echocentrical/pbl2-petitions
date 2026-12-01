@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 
 from .cases import build_cases
-from ..checker import RANKINGS
+from ..checker import GATE_THRESHOLD, RANKINGS
 from .evaluate import POLICIES, evaluate
 
 
@@ -24,7 +24,14 @@ def main(argv=None):
                      help="Installed local Ollama embedding model for dense and hybrid rankings.")
     run.add_argument("--embedding-dir", type=Path, default=Path(".evaluation/embeddings"),
                      help="Content-addressed vector cache (gitignored).")
-    run.add_argument("--mode", choices=("retrieval", "full"), default="retrieval")
+    run.add_argument("--mode", choices=("retrieval", "full", "gated"), default="retrieval",
+                     help="gated: judge the top --shortlist, return at most --keep with P(same) >= --threshold.")
+    run.add_argument("--judge", choices=("cosine", "ollama"), default="cosine",
+                     help="Gated mode judge: embedding cosine (default) or the --model pointwise LLM judge.")
+    run.add_argument("--threshold", type=float,
+                     help="Gated mode threshold; defaults to 0.92 for cosine and 0.9 for ollama (dev-tuned).")
+    run.add_argument("--shortlist", type=int, default=5, help="Gated mode candidates judged per draft.")
+    run.add_argument("--keep", type=int, default=5, help="Gated mode maximum petitions returned.")
     run.add_argument("--cohort", choices=("reachable", "all", "controls"), default="reachable",
                      help="controls: published petitions never rejected, for the false-positive guard.")
     run.add_argument("--split", choices=("all", "dev", "test"), default="all",
@@ -47,13 +54,17 @@ def main(argv=None):
             print(f"Audit written to {args.output / 'audit.json'}")
         else:
             if args.limit is None:
-                args.limit = 5 if args.mode == "full" else 50
+                args.limit = 50 if args.mode == "retrieval" else 5
             if args.limit < 1 or not 0 < args.timeout < float("inf"):
                 parser.error("--limit and --timeout must be positive and finite")
-            if args.cohort == "controls" and args.mode != "full":
-                parser.error("--cohort controls needs --mode full")
-            if args.mode == "full" and not args.model:
-                parser.error("--model is required in full mode")
+            if args.cohort == "controls" and args.mode == "retrieval":
+                parser.error("--cohort controls needs --mode full or gated")
+            if args.threshold is None:
+                args.threshold = GATE_THRESHOLD[args.judge]
+            if (args.mode == "full" or args.mode == "gated" and args.judge == "ollama") and not args.model:
+                parser.error("--model is required in full mode and with --judge ollama")
+            if not 0 <= args.threshold <= 1 or not 1 <= args.shortlist <= 20 or not 1 <= args.keep <= args.shortlist:
+                parser.error("--threshold must be in [0, 1], --shortlist in 1..20, --keep in 1..--shortlist")
             if args.cases.resolve() == args.output.resolve():
                 parser.error("--cases and --output must be different directories")
             evaluate(args)

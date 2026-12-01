@@ -73,7 +73,7 @@ def summarize(results, mode):
             ),
         })
 
-    if mode == "full":
+    if mode in ("full", "gated"):
         attempts = [row for row in ranked if "pair" in row["timings_seconds"]]
         completed = [row for row in attempts if row["pair_status"] == "completed"]
         def reference_in_shortlist(row):
@@ -441,6 +441,33 @@ def _compare(result, provider, draft, candidates, model_digest):
         result["timings_seconds"]["pair"] = time.monotonic() - started
 
 
+def _gate(result, judge, draft, shortlist, gate):
+    """Confidence gate: return at most `keep` shortlisted candidates with P(same) >= threshold."""
+    if not shortlist:
+        result["pair_status"] = "empty_shortlist"
+        return
+    started = time.monotonic()
+    try:
+        if gate["model_digest"] is None:
+            raise checker.PairProviderError(
+                "provider_unavailable", "No pinned local model was available when the run started")
+        accepted, judged = checker.gate_candidates(judge, draft, shortlist, gate["threshold"], gate["keep"])
+        keep = {row["petition_id"] for row in accepted}
+        label = "cosine" if gate.get("provider") == "cosine" else "P(same)"
+        outputs = []
+        for row in sorted(judged, key=lambda row: (-row["p_same"], row["rank"])):
+            decision = ("same_requested_action" if row["petition_id"] in keep else
+                        "below_threshold" if label == "cosine" else
+                        "related_but_different_action" if row["p_related"] >= row["p_different"] else "unrelated")
+            outputs.append({"petition_id": row["petition_id"], "decision": decision,
+                            "explanation": f"{label}={row['p_same']:.3f}", "p_same": row["p_same"]})
+        result.update(pair_status="completed", pair_outputs=outputs)
+    except checker.PairProviderError as error:
+        result.update(pair_status=error.status, pair_error=str(error))
+    finally:
+        result["timings_seconds"]["pair"] = time.monotonic() - started
+
+
 def _outcome(result):
     if result["retrieval_status"] == "pool_error":
         return "historical_pool_error"
@@ -532,10 +559,15 @@ def run_case(case, position, pools, manifest, provider, checkpoint, retry_errors
             str(entry["petition_id"]): entry["rank"] for entry in result["ranked_candidates"]
             if entry["petition_id"] in expected
         }
-        if provider:
+        if provider and config.get("mode") == "gated":
+            _gate(result, provider, draft,
+                  [candidates[hit.petition_id] for hit in ranked[:config["pair"]["shortlist_size"]]],
+                  config["pair"])
+        elif provider:
             _compare(result, provider, draft,
                      [candidates[hit.petition_id] for hit in ranked[:PAIR_TOP_K]],
                      config["pair"]["model_digest"])
+        if provider:
             linked_ids = {ref["target_id"] for ref in case["references"]}
             for pair in result["pair_outputs"]:
                 candidate_id = pair["petition_id"]
@@ -559,7 +591,20 @@ def evaluate(args):
     )
     provider = None
     pair_config = None
-    if args.mode == "full":
+    if args.mode == "gated" and args.judge == "cosine":
+        cache = checker.embedding_cache(args.embed_model, checker.EMBEDDING_PREFIX, args.embedding_dir)
+        provider = checker.CosineJudge(cache)
+        pair_config = {"provider": "cosine", "model": args.embed_model,
+                       "model_digest": cache.embedder.model_digest(), "prefix": checker.EMBEDDING_PREFIX,
+                       "schema_version": checker.CosineJudge.version, "shortlist_size": args.shortlist,
+                       "threshold": args.threshold, "keep": args.keep}
+    elif args.mode == "gated":
+        provider = checker.OllamaSameActionJudge(args.model, url=args.ollama_url, timeout=args.timeout)
+        pair_config = {"provider": "ollama", "model": provider.model, "url": provider.url,
+                       "timeout_seconds": provider.timeout, "model_digest": provider.model_digest(),
+                       "schema_version": checker.JUDGE_PROMPT_VERSION, "shortlist_size": args.shortlist,
+                       "threshold": args.threshold, "keep": args.keep}
+    elif args.mode == "full":
         provider = checker.OllamaPairProvider(args.model, url=args.ollama_url, timeout=args.timeout)
         pair_config = {"provider": "ollama", "model": provider.model, "url": provider.url,
                        "timeout_seconds": provider.timeout, "model_digest": provider.model_digest(),

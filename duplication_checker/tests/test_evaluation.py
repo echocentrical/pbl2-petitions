@@ -276,6 +276,30 @@ class EvaluationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Checkpoint context changed"):
             run_case(case, 2, pools, manifest, provider, checkpoint, False)
 
+    def test_gated_mode_returns_at_most_three_confident_candidates(self):
+        case = next(iter_cases(self.cases))
+        manifest = {
+            "configuration": {"time_policy": "created_at", "top_k": 20, "mode": "gated", "ranking": "strict",
+                              "pair": {"model_digest": "synthetic", "shortlist_size": 5,
+                                       "threshold": .9, "keep": 3}},
+            "fingerprint": "synthetic", "dataset_sha256": "synthetic", "source_snapshot": "synthetic",
+        }
+        judged = []
+
+        class Judge:
+            def probabilities(self, draft, candidate):
+                judged.append(candidate.petition_id)
+                p = {1: .91, 2: .95, 3: .95, 4: .92, 5: .5}[candidate.petition_id]
+                return {"A": p, "B": (1 - p) / 2, "C": (1 - p) / 2}
+
+        result, _ = run_case(case, 1, StrictPools(HistoricalCorpus(self.cases)), manifest, Judge(),
+                             self.root / "gated.json", False)
+        self.assertEqual(judged, [1, 2, 3, 4, 5])
+        self.assertEqual(sorted(result["final_returned_ids"]), [2, 3, 4])  # top 3 by P(same), ties by rank
+        self.assertEqual(result["pair_outputs"][0], {"petition_id": 2, "decision": "same_requested_action",
+                                                     "explanation": "P(same)=0.950", "p_same": .95})
+        self.assertEqual(result["outcome"], "retrieval_miss")
+
     def test_cli_resume_and_manifest_invalidation(self):
         output = self.root / "results"
         args = [

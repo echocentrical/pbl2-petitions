@@ -85,10 +85,10 @@ FIELDS = ("action", "background", "additional_details")
 class Study:
     """One policy's dev sample with pools, lexical postings and dense similarities."""
 
-    def __init__(self, policy, limit, seed=42, split="dev"):
-        self.policy, self.limit, self.seed, self.split = policy, limit, seed, split
+    def __init__(self, policy, limit, seed=42, split="dev", cohort="reachable"):
+        self.policy, self.limit, self.seed, self.split, self.cohort = policy, limit, seed, split, cohort
         self.corpus = HistoricalCorpus(CASES)
-        cases, population, _, _ = select_sample(CASES, policy, "reachable", limit, seed, split)
+        cases, population, _, _ = select_sample(CASES, policy, cohort, limit, seed, split)
         self.population = population
         self.queries = []
         for case in cases:
@@ -150,7 +150,8 @@ class Study:
         if key in self._dense:
             return self._dense[key]
         slug = "-".join(re.sub(r"\W+", "", part) for part in key)
-        path = Path(".evaluation/sweep-cache") / f"{self.policy}-{self.split}-{self.limit}-{self.seed}-{slug}.pkl"
+        cohort = "" if self.cohort == "reachable" else self.cohort + "-"
+        path = Path(".evaluation/sweep-cache") / f"{cohort}{self.policy}-{self.split}-{self.limit}-{self.seed}-{slug}.pkl"
         if path.exists():
             self._dense[key] = pickle.loads(path.read_bytes())
             return self._dense[key]
@@ -619,6 +620,113 @@ def llm_rerank(study, size=100, depth=30, model="gemma4"):
         fused = rrf([ref, graded], 30, [1, lam], depth=depth)
         metrics(sub, fused, f"rrf30 hybrid + {lam}*llm graded", extra={"lam": lam})
         mcnemar(sub, fused, ref, f"mcnemar hybrid+{lam}*llm vs hybrid")
+
+
+def llm_scores(study, shortlists, model="gemma4"):
+    """The shipped judge's P(A/B/C) per (query, candidate), cached by prompt version; resumable."""
+    judge = checker.OllamaSameActionJudge(model, timeout=300)
+
+    def item(doc_id, kind):
+        return kind(**original_text(study.corpus.documents[doc_id]))
+    path = Path(f".evaluation/sweep-cache/llm-{model.replace(':', '_')}-{checker.JUDGE_PROMPT_VERSION}.jsonl")
+    done = {}
+    if path.exists():
+        for line in path.read_text().splitlines():
+            row = json.loads(line)
+            done[(row["q"], row["c"])] = row["p"]
+    started, total = time.time(), sum(len(ids) for ids in shortlists)
+    count = 0
+    with path.open("a") as handle:
+        for query, ids in zip(study.queries, shortlists):
+            draft = item(query["id"], checker.DraftBundle)
+            for pid in ids:
+                count += 1
+                if (query["id"], pid) not in done:
+                    candidate = checker.Candidate(pid, **original_text(study.corpus.documents[pid]))
+                    done[(query["id"], pid)] = judge.probabilities(draft, candidate)
+                    handle.write(json.dumps({"q": query["id"], "c": pid, "p": done[(query["id"], pid)]}) + "\n")
+                    handle.flush()
+                if count % 250 == 0:
+                    print(f"  llm {count}/{total} {time.time() - started:.0f}s", flush=True)
+    return [{pid: done[(query["id"], pid)] for pid in ids} for query, ids in zip(study.queries, shortlists)]
+
+
+def confidence_rows(study, size, depth=5):
+    """Per query: hybrid top-`depth` with fused rank, dense-full cosine and LLM label probs."""
+    sub = Subset(study, size)
+    lex = bm25f(sub, **BEST_BM25F)
+    df, da = dense_scores(study, FULL)[:size], dense_scores(study, ACTION)[:size]
+    fused = rrf([lex, df, da], 30, [.5, 1, .5])
+    shortlists = [ranked(scores, depth) for scores in fused]
+    probs = llm_scores(sub, shortlists)
+    rows = []
+    for query, ids, cos, pr in zip(sub.queries, shortlists, df, probs):
+        rows.append({"q": query["id"], "expected": query["expected"],
+                     "cands": [{"id": pid, "rank": rank, "cos": float(cos[pid]), **pr[pid]}
+                               for rank, pid in enumerate(ids, 1)]})
+    return rows
+
+
+@experiment
+def confidence_study(study, size=300):
+    rows = confidence_rows(study, size)
+    controls = Study(study.policy, size, study.seed, study.split, cohort="controls")
+    print(f"controls: {len(controls.queries)} of {controls.population}", flush=True)
+    crows = confidence_rows(controls, size)
+    out = Path(f".evaluation/sweep-cache/confidence-{checker.JUDGE_PROMPT_VERSION}-{study.policy}-{study.split}-{size}.json")
+    out.write_text(json.dumps({"duplicates": rows, "controls": crows}))
+    print(f"wrote {out}", flush=True)
+
+
+SIGNALS = {
+    "p_same": lambda c: c["A"],
+    "graded": lambda c: c["A"] + .5 * c["B"],
+    "cosine": lambda c: c["cos"],
+    "p_same*cos": lambda c: c["A"] * c["cos"],
+}
+
+
+def gate(cands, signal, threshold, keep=5):
+    scored = sorted(((SIGNALS[signal](c), c["rank"], c["id"]) for c in cands), key=lambda x: (-x[0], x[1]))
+    return [pid for value, _, pid in scored if value >= threshold][:keep]
+
+
+def gate_report(data, signal, threshold, keep=5):
+    dup, ctl = data["duplicates"], data["controls"]
+    returned = [gate(row["cands"], signal, threshold, keep) for row in dup]
+    hits = sum(bool(set(r) & set(row["expected"])) for r, row in zip(returned, dup))
+    cited = sum(len(set(r) & set(row["expected"])) for r, row in zip(returned, dup))
+    total = sum(len(r) for r in returned)
+    flagged = [gate(row["cands"], signal, threshold, keep) for row in ctl]
+    return {"signal": signal, "threshold": threshold, "keep": keep, "n_dup": len(dup), "n_ctl": len(ctl),
+            "dup_answered": sum(bool(r) for r in returned) / len(dup), "dup_hit": hits / len(dup),
+            "cited_share": cited / total if total else None, "returns_per_dup": total / len(dup),
+            "ctl_flagged": sum(bool(r) for r in flagged) / len(ctl),
+            "returns_per_ctl": sum(len(r) for r in flagged) / len(ctl)}
+
+
+@experiment
+def confidence_report(study, size=300, keep=5):
+    data = json.loads(Path(f".evaluation/sweep-cache/confidence-{checker.JUDGE_PROMPT_VERSION}-{study.policy}-"
+                           f"{study.split}-{size}.json").read_text())
+    grids = {"p_same": (.3, .5, .6, .7, .8, .85, .9, .95), "graded": (.5, .7, .8, .9, .95),
+             "cosine": (.80, .85, .88, .90, .92, .94), "p_same*cos": (.4, .5, .6, .7, .8)}
+    print(f"keep <= {keep}")
+    print(f"{'signal':<11} {'tau':>5} {'dup_hit':>8} {'answered':>8} {'cited%':>7} {'ret/dup':>7} "
+          f"{'ctl_flag':>8} {'ret/ctl':>7}")
+    for signal, grid in grids.items():
+        for tau in grid:
+            r = gate_report(data, signal, tau, keep)
+            print(f"{signal:<11} {tau:>5} {r['dup_hit']:>8.3f} {r['dup_answered']:>8.3f} "
+                  f"{(r['cited_share'] or 0):>7.3f} {r['returns_per_dup']:>7.2f} {r['ctl_flagged']:>8.3f} "
+                  f"{r['returns_per_ctl']:>7.2f}", flush=True)
+            with Path(".evaluation/sweep-results.jsonl").open("a") as handle:
+                handle.write(json.dumps({"label": "gate", **r}) + "\n")
+
+
+@experiment
+def confidence_report_keep3(study):
+    confidence_report(study, keep=3)
 
 
 @experiment
