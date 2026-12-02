@@ -4,10 +4,15 @@ Run from the repository root, with a local Ollama server and `ollama pull nomic-
     python3 website/server.py
 then open http://localhost:8000.
 
-POST /api/similar {"title": "..."} returns {"petitions": [[id, action, background, signatures], ...]}:
+POST /api/similar {"title": "..."} returns {"petitions": [[id, action, background, signatures, additional_details], ...]}:
 the open petitions whose title embedding is within --threshold cosine distance of the draft
 title, closest first, at most five. This follows the live service, which compares the draft
 title against open petitions by embedding distance (alphagov/e-petitions Petition.duplicates).
+
+Loading the page refreshes website/petitions.json from the live petitions API in the background
+when the file is older than --refresh-hours (build_petitions.fetch_open). The page is served at
+once from the current file; the new list and its title index replace the old ones when ready. A
+failed refresh keeps the old file and is retried after the same interval.
 
 POST /api/advice {"title", "summary", "details"} gives the draft a unique id (SHA-256 of the texts
 and a nonce, protocol.new_id) and sends both over TCP to the scheduler at the [scheduler] host and
@@ -15,57 +20,72 @@ port in app.config. The scheduler replies {"text"}. Returns {"id", "text"}, or 5
 if the scheduler fails or its reply has no text.
 """
 import argparse
-from array import array
 from functools import partial
-import hashlib
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import sys
+import threading
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 WEBSITE = ROOT / 'website'
 sys.path.insert(0, str(ROOT))
-from duplication_checker.checker import (EMBEDDING_PREFIX, EmbeddingIndex, OllamaEmbedder,  # noqa: E402
-                                         PairProviderError)
+from duplication_checker.checker import EmbeddingCache, EmbeddingIndex, OllamaEmbedder, PairProviderError  # noqa: E402
+from website.build_petitions import fetch_open, write_rows  # noqa: E402
 from protocol import ServiceError, WireError, call, new_id, read_draft  # noqa: E402
 import settings  # noqa: E402
 
 TITLE_LIMIT = 80  # matches the title field limit in app.js
 SIMILAR_LIMIT = 5
-BATCH = 128
+PAGES = ('/', '/index.html')
 
 
-def load_index(rows, embedder, cache):
-    """Embed every petition title once. Reuse the cache while titles, model and prefix match."""
-    digest = embedder.model_digest()
-    if digest is None:
-        raise SystemExit(f'Ollama model {embedder.model} is not installed locally. '
-                         f'Run `ollama pull {embedder.model}` with Ollama running.')
-    titles = [row[1] for row in rows]
-    key = hashlib.sha256(json.dumps([embedder.model, digest, EMBEDDING_PREFIX,
-                                     [[row[0], row[1]] for row in rows]]).encode()).hexdigest().encode()
-    vectors = array('f')
-    if cache.exists() and cache.read_bytes()[:64] == key:
-        vectors.frombytes(cache.read_bytes()[64:])
-    else:
-        print(f'Embedding {len(titles):,} petition titles with {embedder.model}…', flush=True)
-        for start in range(0, len(titles), BATCH):
-            for vector in embedder.embed(titles[start:start + BATCH]):
-                vectors.extend(vector)
-        cache.parent.mkdir(exist_ok=True)
-        partial_file = cache.with_suffix('.tmp')
-        partial_file.write_bytes(key + vectors.tobytes())
-        partial_file.replace(cache)
-    dims = len(vectors) // len(rows)
-    return EmbeddingIndex({row[0]: vectors[i * dims:(i + 1) * dims] for i, row in enumerate(rows)})
+def load_index(rows, cache):
+    """Title index over rows. The cache is keyed per title, so only titles new since the last load embed."""
+    return EmbeddingIndex(dict(zip((row[0] for row in rows), cache.embed([row[1] for row in rows]))))
+
+
+class Refresher:
+    """Refresh a petitions file from the live API in the background when it is older than max_age seconds."""
+    def __init__(self, path, max_age, on_update, fetch=fetch_open):
+        self.path, self.max_age, self.on_update, self.fetch = Path(path), max_age, on_update, fetch
+        self.last_attempt = 0.0
+        self.thread = None
+        self._lock = threading.Lock()
+
+    def maybe_start(self):
+        with self._lock:
+            if self.thread and self.thread.is_alive():
+                return False
+            if time.time() - max(self.path.stat().st_mtime, self.last_attempt) < self.max_age:
+                return False
+            self.last_attempt = time.time()
+            self.thread = threading.Thread(target=self._run, daemon=True)
+            self.thread.start()
+            return True
+
+    def _run(self):
+        try:
+            rows = self.fetch()
+            write_rows(rows, self.path)
+            self.on_update(rows)
+            print(f'Refreshed {len(rows):,} open petitions from the petitions API', flush=True)
+        except (OSError, ValueError, PairProviderError) as error:
+            print(f'Petition refresh failed, keeping the current list: {error}', flush=True)
 
 
 class Handler(SimpleHTTPRequestHandler):
-    def __init__(self, *args, similar, advise, **kwargs):
+    def __init__(self, *args, similar, advise, refresh=None, **kwargs):
         self.similar = similar
         self.advise = advise
+        self.refresh = refresh
         super().__init__(*args, directory=str(WEBSITE), **kwargs)
+
+    def do_GET(self):
+        if self.refresh and self.path.split('?')[0] in PAGES:
+            self.refresh()
+        super().do_GET()
 
     def end_headers(self):
         # Revalidate on every load so an edited app.js is never served from the browser cache.
@@ -135,25 +155,40 @@ def main(argv=None):
     parser.add_argument('--ollama-url', default='http://localhost:11434/api/embed')
     parser.add_argument('--threshold', type=float, default=.25,
                         help='Maximum cosine distance shown as similar (default 0.25, tuned for nomic-embed-text).')
+    parser.add_argument('--refresh-hours', type=float, default=24,
+                        help='Refresh petitions.json from the live API on a page load once it is this old.')
     parser.add_argument('--advice-timeout', type=float,
                         default=timeouts.getfloat('ab') + timeouts.getfloat('c'),
                         help='Seconds to wait for the scheduler (default: [timeouts] ab + c in app.config).')
     args = parser.parse_args(argv)
     scheduler_address = (scheduler['host'], scheduler.getint('port'))
 
-    rows = json.loads((WEBSITE / 'petitions.json').read_text(encoding='utf-8'))
+    path = WEBSITE / 'petitions.json'
+    rows = json.loads(path.read_text(encoding='utf-8'))
     embedder = OllamaEmbedder(args.model, url=args.ollama_url)
-    index = load_index(rows, embedder, WEBSITE / '.cache' / f'title-embeddings-{args.model}.bin')
-    by_id = {row[0]: row for row in rows}
+    try:
+        cache = EmbeddingCache(embedder, WEBSITE / '.cache' / f'titles-{args.model}.f32', batch_size=128)
+    except PairProviderError:
+        raise SystemExit(f'Ollama model {args.model} is not installed locally. '
+                         f'Run `ollama pull {args.model}` with Ollama running.')
+    # One tuple, replaced whole, so a request never pairs a new index with old rows.
+    state = {'current': (load_index(rows, cache), {row[0]: row for row in rows})}
 
     def similar(title):
+        index, by_id = state['current']
         hits = index.nearest(embedder.embed([title])[0], SIMILAR_LIMIT, args.threshold)
         return [by_id[hit.petition_id] for hit in hits]
+
+    def update(new_rows):
+        state['current'] = (load_index(new_rows, cache), {row[0]: row for row in new_rows})
+
+    refresher = Refresher(path, args.refresh_hours * 3600, update)
 
     def advise(request):
         return call(scheduler_address, request, args.advice_timeout)
 
-    server = ThreadingHTTPServer((args.host, args.port), partial(Handler, similar=similar, advise=advise))
+    server = ThreadingHTTPServer((args.host, args.port),
+                                 partial(Handler, similar=similar, advise=advise, refresh=refresher.maybe_start))
     print(f'{len(rows):,} open petitions indexed with {args.model}. Serving http://{args.host}:{args.port}; '
           f'advice from scheduler {scheduler_address[0]}:{scheduler_address[1]}', flush=True)
     try:

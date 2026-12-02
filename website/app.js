@@ -174,7 +174,7 @@ function resultList(rows, showBackground = false) {
   return `<ul class="research-results">${rows.map(([id, title, summary, count]) => `
     <li><h2 class="heading-3"><a href="${official}/petitions/${id}" target="_blank" rel="noopener">${escape(title)}<span class="visually-hidden"> (opens in a new tab)</span></a></h2>
     ${showBackground && summary ? `<p>${escape(summary)}</p>` : ''}
-    <p>${numbers.format(count)} signatures in the snapshot</p></li>`).join('')}</ul>`;
+    <p>${numbers.format(count)} signatures</p></li>`).join('')}</ul>`;
 }
 
 function homePage() {
@@ -188,9 +188,9 @@ function homePage() {
       <div class="button-group">${linkButton('Start a petition', 'start')}</div>
     </section>
     <hr>
-    <section class="petition-items"><h2>Open petitions from the snapshot</h2>
+    <section class="petition-items"><h2>Open petitions</h2>
       ${petitions.length ? resultList(petitions.slice(0, 3)) : ''}
-      <p><a href="#browse">Browse the petition snapshot</a></p>
+      <p><a href="#browse">Browse open petitions</a></p>
     </section>
   </div>`;
 }
@@ -226,8 +226,8 @@ function browsePage(params) {
   const last = Math.max(1, Math.ceil(rows.length / pageSize));
   const current = Math.max(1, Math.min(last, Number.parseInt(params.get('page'), 10) || 1));
   const address = page => '#browse?' + new URLSearchParams({ query, page });
-  let results = '<p aria-live="polite">Loading the petition snapshot…</p>';
-  if (catalogState === 'unavailable') results = '<p>The petition snapshot is unavailable.</p>';
+  let results = '<p aria-live="polite">Loading open petitions…</p>';
+  if (catalogState === 'unavailable') results = '<p>The petition list is unavailable.</p>';
   if (catalogState === 'ready') {
     results = rows.length
       ? `<p>${numbers.format(rows.length)} ${rows.length === 1 ? 'petition' : 'petitions'}</p>
@@ -240,7 +240,7 @@ function browsePage(params) {
       : '<p>No petition titles matched your search.</p>';
   }
   return layout(`${heading('Browse petitions', '')}
-    <p>Search the open petitions in the project’s export to 31 October 2026.</p>${searchForm(query)}${results}`);
+    <p>Search the open petitions, refreshed from the UK Parliament petitions site daily.</p>${searchForm(query)}${results}`);
 }
 
 function eligibilityPage(supporter = false) {
@@ -314,7 +314,7 @@ function similarPage(editing) {
       </div>`).join('')}`;
   }
   return layout(`${back('title' + (editing ? '?edit=1' : ''))}
-    ${content}<p class="research-note">Open petitions in the project export · 31 October 2026</p>
+    ${content}<p class="research-note">Open petitions from the UK Parliament petitions site, refreshed daily</p>
     <div class="button-group">${button('Continue with my petition', editing ? 'back-to-review' : 'continue-after-similar')}</div>`);
 }
 
@@ -572,9 +572,9 @@ const information = {
     <ul class="bulleted-list">
       <li><a href="https://github.com/alphagov/e-petitions/tree/c0f5ec6">Official source code</a> · <a href="UPSTREAM-LICENCE.txt">MIT licence</a></li>
       <li><a href="assets/source-sans-3-OFL.txt">Source Sans 3 font licence</a></li>
-      <li>Open petitions from the project’s petition export to 31 October 2026 · <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a></li>
+      <li>Open petitions from the UK Parliament petitions site, refreshed daily · <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a></li>
     </ul>
-    <p>The similar-petition check works like the official one: it compares the meaning of your title with open petitions using text embeddings and lists up to five of the closest. The prototype uses a local nomic-embed-text model and the open petitions in the project’s export to 31 October 2026. The official service uses its own embedding model and current petition listings.</p>`],
+    <p>The similar-petition check works like the official one: it compares the meaning of your title with open petitions using text embeddings and lists up to five of the closest. The prototype uses a local nomic-embed-text model and the open petitions from the petitions site, refreshed daily. The official service uses its own embedding model and current petition listings.</p>`],
 };
 
 function render(moveFocus = true) {
