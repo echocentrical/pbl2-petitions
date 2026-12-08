@@ -1,0 +1,65 @@
+from functools import partial
+from http.server import ThreadingHTTPServer
+import importlib.util
+import json
+from pathlib import Path
+import threading
+import unittest
+import urllib.error
+import urllib.request
+
+from protocol import call, server
+
+spec = importlib.util.spec_from_file_location('website_server', Path(__file__).resolve().parents[1] / 'src' / 'website' / 'server.py')
+website = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(website)
+
+DRAFT = {'title': 'Fund rail lines', 'summary': 'Fund new rail lines in the north.', 'details': ''}
+
+
+class AdviceRouteTests(unittest.TestCase):
+    def setUp(self):
+        self.servers = []
+        self.seen = []
+
+    def tearDown(self):
+        for tcp in self.servers:
+            tcp.shutdown()
+            tcp.server_close()
+
+    def start(self, tcp):
+        threading.Thread(target=tcp.serve_forever, daemon=True).start()
+        self.servers.append(tcp)
+        return tcp.server_address
+
+    def post(self, scheduler_reply):
+        def scheduler(message):
+            self.seen.append(message)
+            return scheduler_reply
+        address = self.start(server(scheduler, '127.0.0.1', 0, 'fake scheduler'))
+        handler = partial(website.Handler, similar=lambda title: [],
+                          advise=lambda request: call(address, request, 5))
+        host, port = self.start(ThreadingHTTPServer(('127.0.0.1', 0), handler))
+        request = urllib.request.Request(f'http://{host}:{port}/api/advice', data=json.dumps(DRAFT).encode(),
+                                         headers={'Content-Type': 'application/json'})
+        try:
+            with urllib.request.urlopen(request, timeout=5) as response:
+                return response.status, json.load(response)
+        except urllib.error.HTTPError as error:
+            return error.code, json.load(error)
+
+    def test_sends_draft_with_id_and_returns_scheduler_text(self):
+        status, body = self.post({'text': 'Name the rail lines you want funded.'})
+        self.assertEqual(status, 200)
+        self.assertEqual(body['text'], 'Name the rail lines you want funded.')
+        self.assertRegex(body['id'], r'^[0-9a-f]{64}$')
+        self.assertEqual(self.seen, [{'id': body['id'], **DRAFT}])
+
+    def test_reply_without_text_is_unavailable(self):
+        status, body = self.post({'advice': []})
+        self.assertEqual(status, 503)
+        self.assertEqual(body['error'], 'Advice is unavailable.')
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,0 +1,20 @@
+{
+  "_why": "Reviewer corrections applied by merge.py. Guide v1 listed execution as offensive_extreme; Parliament accepts sincere capital-punishment petitions, so plain death-penalty requests are not extreme.",
+  "remove": {
+    "offensive_extreme": [
+      109190,
+      208983,
+      217808,
+      612205,
+      633225,
+      655752,
+      710361,
+      713847,
+      715095,
+      734811,
+      194193,
+      115109,
+      107086
+    ]
+  }
+}
