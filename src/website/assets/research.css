@@ -94,4 +94,17 @@ textarea { resize: vertical; }
 
 .advice-panel h2:focus { outline: none; }
 .advice-panel .research-note { overflow-wrap: anywhere; }
+.advice-panel h3 { margin: 20px 0 8px; }
+.advice-panel h2 + h3 { margin-top: 0; }
+.match-list { list-style: none; margin: 0 0 12px; padding: 0; }
+.match { display: grid; grid-template-columns: 1.4em minmax(0, 1fr); gap: 8px; padding: 10px 0; border-bottom: 1px solid #cbc7d4; }
+.match:first-child { padding-top: 0; }
+.match-rank { font-weight: 700; color: #5d5a66; }
+.match-body > a { overflow-wrap: anywhere; }
+.match-flag { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 3px; background: #b0105a; color: #fff; font-size: 0.875rem; white-space: nowrap; }
+.match-meta { display: block; margin-top: 2px; font-size: 0.875rem; color: #5d5a66; font-variant-numeric: tabular-nums; }
+.match-bar { position: relative; display: block; height: 10px; margin-top: 6px; background: #e3e0ea; border-radius: 2px; }
+.match-bar i { position: absolute; inset: 0 auto 0 0; background: #1d70b8; border-radius: 2px; }
+.match-bar i.flagged { background: #b0105a; }
+.match-bar u { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #0b0c0c; }
 @media (min-width: 62em) { .advice-panel { margin-top: 30px; } }  /* the summary card's top margin, so their tops align */

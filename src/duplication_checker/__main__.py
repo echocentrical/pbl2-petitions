@@ -1,4 +1,4 @@
-"""Start the duplication checker TCP service on the [program_b] address in app.config.
+"""Start the duplication checker TCP service on the [duplication_checker] address in app.config.
 
 Run from the repository root with Ollama running and the embedding model pulled:
     python3 -m duplication_checker
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def main(argv=None):
-    config = settings.section('program_b')
+    config = settings.section('duplication_checker')
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--embed-model', default='nomic-embed-text', help='Installed local Ollama embedding model.')
     parser.add_argument('--embed-url', default='http://localhost:11434/api/embed')

@@ -38,6 +38,7 @@ class DuplicatesServiceTests(unittest.TestCase):
         self.assertEqual([row['petition_id'] for row in rows], [11, 12])
         self.assertEqual([row['decision'] for row in rows], ['same_requested_action', 'below_threshold'])
         self.assertEqual((rows[0]['signatures'], rows[0]['explanation']), (500, 'cosine=0.950'))
+        self.assertEqual(([row['cosine'] for row in rows], result['threshold']), ([.95, .8], duplicates_service.GATE_THRESHOLD['cosine']))
 
     def test_reloads_when_the_petitions_file_changes(self):
         handle = duplicates_service.build(self.path, FieldBM25Index, Judge(), top_k=5)
