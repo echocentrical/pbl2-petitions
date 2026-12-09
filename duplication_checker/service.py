@@ -4,7 +4,8 @@ The scheduler sends each draft here; `python3 -m duplication_checker` listens on
 [program_b] host and port in app.config.
 
 Request  {"id", "title", "summary", "details"}
-Result   {"candidates": [{"petition_id", "action", "signatures", "score", "decision", "explanation"}, ...]}
+Result   {"threshold", "candidates": [{"petition_id", "action", "signatures", "score", "cosine", "decision",
+          "explanation"}, ...]}
 
 Ranks the open petitions in website/petitions.json (all three text fields) with the hybrid ranker (BM25F fused with
 nomic-embed-text embeddings) and returns the top --top-k in rank order. A candidate whose
@@ -54,10 +55,12 @@ def build(petitions_path, make_index, judge, top_k=5, threshold=GATE_THRESHOLD['
         except PairProviderError as exc:
             raise ServiceError(f'duplicate check {exc.status}: {exc}') from exc
         flagged = {row['petition_id'] for row in accepted}
-        return {'candidates': [{'petition_id': hit.petition_id,
+        return {'threshold': threshold,
+                'candidates': [{'petition_id': hit.petition_id,
                                 'action': index.candidates[hit.petition_id].action,
                                 'signatures': signatures[hit.petition_id],
                                 'score': round(hit.score, 4),
+                                'cosine': round(row['p_same'], 4),
                                 'decision': 'same_requested_action' if hit.petition_id in flagged else 'below_threshold',
                                 'explanation': f"cosine={row['p_same']:.3f}"}
                                for hit, row in zip(ranked, judged)]}

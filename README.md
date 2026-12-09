@@ -38,8 +38,8 @@ reply  {"id": "<request id>", "ok": true,  "result": { ... }}
 
 | Hop | Request | `result` |
 | --- | --- | --- |
-| Website → scheduler | `{"id", "title", "summary", "details"}` | `{"text"}` |
-| Scheduler → duplication checker | `{"id", "title", "summary", "details"}` | `{"candidates": [{"petition_id", "action", "signatures", "score", "decision", "explanation"}]}` |
+| Website → scheduler | `{"id", "title", "summary", "details"}` | `{"text", "duplicates"}`: the generator's text, and the duplication checker's `result` passed on unchanged |
+| Scheduler → duplication checker | `{"id", "title", "summary", "details"}` | `{"threshold", "candidates": [{"petition_id", "action", "signatures", "score", "cosine", "decision", "explanation"}]}` |
 
 Titles are at most 80 characters, summaries 300 and details 500, as in the website form. The scheduler's messages to the classifier and generator are for their owners to define.
 

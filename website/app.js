@@ -378,8 +378,9 @@ function contactRows(details, edit, creator = true) {
   if (creator) rows.push(['Email updates', details.updates ? 'Yes' : 'No', edit]);
   return rows;
 }
-// The prototype server sends the draft and a unique id over TCP to the scheduler ([scheduler] in app.config),
-// which runs duplication and classification, then generation, and replies with a text recommendation.
+// "Get advice" sends the draft to the prototype server, which adds a unique id and sends both over TCP to the
+// scheduler ([scheduler] in app.config). The scheduler runs duplication and classification, then generation,
+// and replies with the recommendation text and the duplication checker's five most similar open petitions.
 let adviceCheck = { key: null, state: 'idle', result: null };
 function draftKey() {
   const { title, summary, details = '' } = session.draft;
@@ -413,15 +414,32 @@ function requestAdvice() {
       }
     });
 }
-function adviceResult({ id, text }) {
-  return `<p class="text-preserve">${escape(text)}</p>
+// The similarity bar spans cosine 0.7 to 1; the line marks the duplicate-flag threshold.
+const barPosition = value => Math.max(0, Math.min(100, (value - 0.7) / 0.3 * 100));
+function duplicateRows({ threshold, petitions }) {
+  if (!petitions.length) return '<p>No open petitions are similar to yours.</p>';
+  return `<ol class="match-list">${petitions.map((row, index) => `<li class="match">
+      <span class="match-rank" aria-hidden="true">${index + 1}</span>
+      <div class="match-body">
+        <a href="${official}/petitions/${Number(row.petition_id)}" target="_blank" rel="noopener">${escape(row.action)}</a>
+        ${row.likely_duplicate ? '<strong class="match-flag">Likely duplicate</strong>' : ''}
+        <span class="match-meta">${numbers.format(row.signatures)} signatures · similarity ${row.cosine.toFixed(3)}</span>
+        <span class="match-bar" aria-hidden="true"><i class="${row.likely_duplicate ? 'flagged' : ''}" style="width:${barPosition(row.cosine)}%"></i><u style="left:${barPosition(threshold)}%"></u></span>
+      </div></li>`).join('')}</ol>
+    <p class="research-note">The bar shows how close each petition’s text is in meaning to yours (cosine similarity). Petitions at or past the line (${threshold.toFixed(2)}) are flagged as likely duplicates. Links open the petition on the official site.</p>`;
+}
+function adviceResult({ id, text, duplicates }) {
+  return `<h3 class="heading-4">Similar open petitions</h3>
+    ${duplicates ? duplicateRows(duplicates) : '<p>The duplicate check was unavailable, so similar petitions aren’t shown.</p>'}
+    <h3 class="heading-4">Advice</h3>
+    <p class="text-preserve">${escape(text)}</p>
     <p class="research-note">Request ${escape(id.slice(0, 12))}…</p>
     <div class="button-group">${button('Get advice again', 'get-advice')}</div>`;
 }
 function advicePanel() {
   const check = adviceCheck.key === draftKey() ? adviceCheck : { state: 'idle' };
   const body = {
-    idle: () => `<p>Get suggestions on how to make your petition clearer and more likely to meet the petition standards.</p>
+    idle: () => `<p>Get suggestions on how to make your petition clearer and more likely to meet the petition standards, and see the open petitions most like yours.</p>
       <div class="button-group">${button('Get advice', 'get-advice')}</div>`,
     loading: () => '<p role="status">Checking your petition and writing advice. This can take a minute.</p>',
     unavailable: () => `<p role="status">We couldn’t get advice. It needs the scheduler, the duplication checker, the classifier and the generator running.</p>

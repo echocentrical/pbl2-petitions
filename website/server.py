@@ -16,8 +16,11 @@ failed refresh keeps the old file and is retried after the same interval.
 
 POST /api/advice {"title", "summary", "details"} gives the draft a unique id (SHA-256 of the texts
 and a nonce, protocol.new_id) and sends both over TCP to the scheduler at the [scheduler] host and
-port in app.config. The scheduler replies {"text"}. Returns {"id", "text"}, or 503 {"id", "error"}
-if the scheduler fails or its reply has no text.
+port in app.config. The scheduler replies {"text", "duplicates"}, where duplicates is the duplication
+checker's result passed on unchanged ({"threshold", "candidates"}). Returns {"id", "text",
+"duplicates": {"threshold", "petitions": [{"petition_id", "action", "signatures", "cosine",
+"likely_duplicate"}]}}. duplicates is null when the reply has none or it is malformed, so advice still
+shows. 503 {"id", "error"} if the scheduler fails or its reply has no text.
 """
 import argparse
 from functools import partial
@@ -44,6 +47,15 @@ PAGES = ('/', '/index.html')
 def load_index(rows, cache):
     """Title index over rows. The cache is keyed per title, so only titles new since the last load embed."""
     return EmbeddingIndex(dict(zip((row[0] for row in rows), cache.embed([row[1] for row in rows]))))
+
+
+def top_petitions(result):
+    """The duplication checker's {"threshold", "candidates"} as the page shows it."""
+    return {'threshold': float(result['threshold']),
+            'petitions': [{'petition_id': int(row['petition_id']), 'action': str(row['action']),
+                           'signatures': int(row['signatures']), 'cosine': float(row['cosine']),
+                           'likely_duplicate': row['decision'] == 'same_requested_action'}
+                          for row in result['candidates']]}
 
 
 class Refresher:
@@ -114,7 +126,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(503, {'error': 'The similar-petition check is unavailable.'})
         self.send_json(200, {'petitions': petitions})
 
-    def post_advice(self):
+    def read_draft_body(self):
+        """Return {"id", "title", "summary", "details"} with a new id, or None after sending a 400."""
         try:
             length = int(self.headers.get('Content-Length', 0))
             if not 0 < length <= 16384:
@@ -125,15 +138,29 @@ class Handler(SimpleHTTPRequestHandler):
             draft = {name: body.get(name, '') for name in ('title', 'summary', 'details')}
             draft_id, draft = read_draft({**draft, 'id': new_id(draft)})
         except (ValueError, ServiceError) as error:
-            return self.send_json(400, {'error': str(error) or 'Send {"title", "summary", "details"} as JSON.'})
+            self.send_json(400, {'error': str(error) or 'Send {"title", "summary", "details"} as JSON.'})
+            return None
+        return {'id': draft_id, **draft}
+
+    def post_advice(self):
+        request = self.read_draft_body()
+        if request is None:
+            return
+        draft_id = request['id']
         try:
-            text = self.advise({'id': draft_id, **draft}).get('text')
+            result = self.advise(request)
+            text = result.get('text')
             if not isinstance(text, str) or not text.strip():
                 raise WireError('scheduler reply has no text')
         except WireError as error:
             self.log_error('advice %s failed: %s', draft_id, error)
             return self.send_json(503, {'id': draft_id, 'error': 'Advice is unavailable.'})
-        self.send_json(200, {'id': draft_id, 'text': text})
+        try:
+            duplicates = top_petitions(result['duplicates'])
+        except (KeyError, TypeError, ValueError) as error:
+            self.log_error('advice %s: no usable duplicates in scheduler reply: %r', draft_id, error)
+            duplicates = None
+        self.send_json(200, {'id': draft_id, 'text': text, 'duplicates': duplicates})
 
     def send_json(self, status, value):
         body = json.dumps(value, ensure_ascii=False).encode()
@@ -186,7 +213,6 @@ def main(argv=None):
 
     def advise(request):
         return call(scheduler_address, request, args.advice_timeout)
-
     server = ThreadingHTTPServer((args.host, args.port),
                                  partial(Handler, similar=similar, advise=advise, refresh=refresher.maybe_start))
     print(f'{len(rows):,} open petitions indexed with {args.model}. Serving http://{args.host}:{args.port}; '
