@@ -1,7 +1,7 @@
 """TCP service: find open petitions that ask for the same thing as a draft.
 
 The scheduler sends each draft here; `python3 -m duplication_checker` listens on the
-[program_b] host and port in app.config.
+[duplication_checker] host and port in app.config.
 
 Request  {"id", "title", "summary", "details"}
 Result   {"threshold", "candidates": [{"petition_id", "action", "signatures", "score", "cosine", "decision",

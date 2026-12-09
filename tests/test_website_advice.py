@@ -10,7 +10,7 @@ import urllib.request
 
 from protocol import call, server
 
-spec = importlib.util.spec_from_file_location('website_server', Path(__file__).resolve().parents[1] / 'website' / 'server.py')
+spec = importlib.util.spec_from_file_location('website_server', Path(__file__).resolve().parents[1] / 'src' / 'website' / 'server.py')
 website = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(website)
 
