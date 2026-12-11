@@ -11,6 +11,8 @@ __pycache__/
 !/dataset/rejected/build.py
 !/dataset/rejected/build_rare.py
 !/dataset/rejected/labelling_guide.md
+!/dataset/rejected/synthetic_guide.md
+!/dataset/rejected/synthetic_assignments.json
 !/dataset/rejected/gold/
 /dataset/rejected/gold/*
 !/dataset/rejected/gold/append.py
@@ -21,6 +23,12 @@ __pycache__/
 !/dataset/rejected/gold/gold_labels.jsonl
 !/dataset/rejected/gold/synthetic_offensive_extreme.jsonl
 !/dataset/rejected/gold/synthetic_ad_spam.jsonl
+!/dataset/rejected/gold/synthetic_*__*.jsonl
+!/dataset/rejected/gold/synthetic_fixes.json
+!/dataset/rejected/gold/vulgar.py
+!/dataset/rejected/gold/set_details.py
+!/dataset/rejected/gold/review_flags.jsonl
+!/dataset/rejected/gold/offensive_language_review.json
 .DS_Store
 
 src/.evaluation/
