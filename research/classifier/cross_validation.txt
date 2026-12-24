@@ -1,0 +1,105 @@
+-------------- BERT (base) -------------------
+CROSS-VALIDATION over 5299 real petitions (each scored by a model that never saw it)  (threshold 0.35)
+label                            support flagged    prec  recall      f1      AP
+no_clear_action                      549     493   0.519   0.466   0.491   0.471
+not_government_responsibility        819     935   0.602   0.687   0.642   0.704
+defamatory                            71      68   0.279   0.268   0.273   0.193
+honours_request                      152     158   0.930   0.967   0.948   0.978
+job_request                          302     338   0.817   0.914   0.863   0.922
+no_confidence_vote                   102     125   0.768   0.941   0.846   0.933
+party_political                       83     119   0.378   0.542   0.446   0.393
+joke_or_nonsense                      86      69   0.435   0.349   0.387   0.307
+advert_or_spam                        21      16   0.188   0.143   0.162   0.068
+foi_request                           53      47   0.766   0.679   0.720   0.681
+offensive_language                    71      53   0.358   0.268   0.306   0.297
+offensive_or_extreme                  14      33   0.061   0.143   0.085   0.067
+macro F1 0.514   micro F1 0.625   macro AP 0.501   exact match 0.729
+petitions with no true label: 3313, of which flagged with at least one label: 13.3%
+for comparison, macro F1 at threshold 0.50: 0.506
+-------------- BERT (Synthetic) -------------------
+CROSS-VALIDATION over 5299 real petitions (each scored by a model that never saw it)  (threshold 0.35)
+label                            support flagged    prec  recall      f1      AP
+no_clear_action                      549     665   0.427   0.517   0.468   0.468
+not_government_responsibility        819    1036   0.605   0.766   0.676   0.731
+defamatory                            71      75   0.373   0.394   0.384   0.257
+honours_request                      152     156   0.929   0.954   0.942   0.967
+job_request                          302     369   0.756   0.924   0.832   0.928
+no_confidence_vote                   102     121   0.826   0.980   0.897   0.942
+party_political                       83     108   0.463   0.602   0.524   0.491
+joke_or_nonsense                      86      66   0.500   0.384   0.434   0.360
+advert_or_spam                        21      36   0.083   0.143   0.105   0.041
+foi_request                           53      59   0.729   0.811   0.768   0.739
+offensive_language                    18      33   0.545   1.000   0.706   0.777
+offensive_or_extreme                  14      36   0.111   0.286   0.160   0.134
+macro F1 0.575   micro F1 0.642   macro AP 0.570   exact match 0.715
+petitions with no true label: 3341, of which flagged with at least one label: 19.9%
+for comparison, macro F1 at threshold 0.50: 0.572
+------------- DoBERTa ----------------------
+CROSS-VALIDATION over 5299 real petitions (each scored by a model that never saw it)  (threshold 0.50)
+label                            support flagged    prec  recall      f1      AP
+no_clear_action                      549     440   0.639   0.512   0.568   0.561
+not_government_responsibility        819     809   0.733   0.724   0.729   0.760
+defamatory                            71      53   0.472   0.352   0.403   0.279
+honours_request                      152     157   0.949   0.980   0.964   0.986
+job_request                          302     330   0.836   0.914   0.873   0.944
+no_confidence_vote                   102     118   0.839   0.971   0.900   0.915
+party_political                       83      92   0.522   0.578   0.549   0.544
+joke_or_nonsense                      86      58   0.466   0.314   0.375   0.308
+advert_or_spam                        21      20   0.350   0.333   0.341   0.317
+foi_request                           53      50   0.760   0.717   0.738   0.802
+offensive_language                    18      28   0.607   0.944   0.739   0.627
+offensive_or_extreme                  14      29   0.103   0.214   0.140   0.096
+macro F1 0.610   micro F1 0.702   macro AP 0.595   exact match 0.783
+petitions with no true label: 3341, of which flagged with at least one label: 10.4%
+for comparison, macro F1 at threshold 0.50: 0.610
+------------------- DoBERTa + CNN -------------------------
+CROSS-VALIDATION: cnn  (threshold 0.50)
+label                            support flagged    prec  recall      f1      AP
+no_clear_action                      549     490   0.614   0.548   0.579   0.596
+not_government_responsibility        819     810   0.732   0.724   0.728   0.774
+defamatory                            71      73   0.438   0.451   0.444   0.323
+honours_request                      152     157   0.943   0.974   0.958   0.985
+job_request                          302     323   0.889   0.950   0.918   0.972
+no_confidence_vote                   102     112   0.875   0.961   0.916   0.957
+party_political                       83      99   0.566   0.675   0.615   0.626
+joke_or_nonsense                      86      55   0.600   0.384   0.468   0.414
+advert_or_spam                        21      18   0.222   0.190   0.205   0.212
+foi_request                           53      48   0.833   0.755   0.792   0.732
+offensive_language                    18      28   0.607   0.944   0.739   0.686
+offensive_or_extreme                  14      34   0.118   0.286   0.167   0.127
+macro F1 0.628   micro F1 0.714   macro AP 0.617   exact match 0.789
+petitions with no true label: 3341, of which flagged with at least one label: 10.2%
+-------------------- DoBERTa + BiLSTM --------------------------
+CROSS-VALIDATION: bilstm  (threshold 0.35)
+label                            support flagged    prec  recall      f1      AP
+no_clear_action                      549     530   0.589   0.568   0.578   0.560
+not_government_responsibility        819     914   0.687   0.767   0.725   0.768
+defamatory                            71      95   0.326   0.437   0.373   0.243
+honours_request                      152     160   0.931   0.980   0.955   0.984
+job_request                          302     379   0.773   0.970   0.860   0.965
+no_confidence_vote                   102     112   0.893   0.980   0.935   0.927
+party_political                       83     130   0.462   0.723   0.563   0.570
+joke_or_nonsense                      86      47   0.596   0.326   0.421   0.360
+advert_or_spam                        21      27   0.333   0.429   0.375   0.319
+foi_request                           53      53   0.755   0.755   0.755   0.770
+offensive_language                    18      32   0.562   1.000   0.720   0.756
+offensive_or_extreme                  14      27   0.185   0.357   0.244   0.095
+macro F1 0.625   micro F1 0.701   macro AP 0.610   exact match 0.774
+petitions with no true label: 3341, of which flagged with at least one label: 12.0%
+------------------- DoBERTa + BiLSTM + XGB ---------------------------
+CROSS-VALIDATION: bilstm+xgb  (threshold 0.30)
+label                            support flagged    prec  recall      f1      AP
+no_clear_action                      549     543   0.573   0.566   0.570   0.536
+not_government_responsibility        819     844   0.720   0.742   0.731   0.726
+defamatory                            71      83   0.373   0.437   0.403   0.264
+honours_request                      152     154   0.942   0.954   0.948   0.973
+job_request                          302     329   0.878   0.957   0.916   0.938
+no_confidence_vote                   102     106   0.906   0.941   0.923   0.860
+party_political                       83     104   0.567   0.711   0.631   0.519
+joke_or_nonsense                      86      57   0.561   0.372   0.448   0.351
+advert_or_spam                        21      23   0.348   0.381   0.364   0.274
+foi_request                           53      47   0.809   0.717   0.760   0.738
+offensive_language                    18      25   0.640   0.889   0.744   0.709
+offensive_or_extreme                  14      26   0.192   0.357   0.250   0.077
+macro F1 0.641   micro F1 0.710   macro AP 0.580   exact match 0.783
+petitions with no true label: 3341, of which flagged with at least one label: 11.5%
