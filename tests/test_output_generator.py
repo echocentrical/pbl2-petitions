@@ -27,7 +27,8 @@ from src.output_generator.server import make_handler
 
 ROOT = Path(__file__).resolve().parents[1]
 URL = "https://example.test/p/{id}"
-GENTLE = "It may help to say what you would like the Government to do."
+GENTLE = "It may help to say what you would like the Government to do about rail lines."
+DRAFT = {"title": "Fund rail lines", "summary": "Fund new rail lines in the north.", "details": ""}
 
 
 # ───────────────────────────── helpers ──────────────────────────────
@@ -41,7 +42,7 @@ def candidate(pid, score=0.95, decision=advice.SAME_ACTION, action="Fund new rai
 def message(labels=(), candidates=()):
     """What the scheduler's combine() sends: the classifier's and the duplication checker's results."""
     scores = {label: 0.9 if label in labels else 0.1 for label in LABELS}
-    return {"id": "a" * 64, "classifier": {"scores": scores, "labels": list(labels)},
+    return {"id": "a" * 64, "draft": DRAFT, "classifier": {"scores": scores, "labels": list(labels)},
             "duplication_checker": {"candidates": list(candidates)}}
 
 
@@ -73,7 +74,7 @@ def test_wording_covers_exactly_the_labels():
 
 @pytest.mark.parametrize("label", LABELS)
 def test_prompt_names_the_rule(label):
-    assert RUBRIC[label] in suggestions.prompt_for(label)
+    assert RUBRIC[label] in suggestions.prompt_for(label, DRAFT)
 
 
 @pytest.mark.parametrize("text", [GENTLE, "You might consider stating the specific change you would like to see."])
@@ -96,14 +97,15 @@ def test_ungentle_text_is_refused(text):
 # ──────────────────────────── suggestions ───────────────────────────
 
 def test_model_text_is_used_when_it_is_gentle():
-    [one] = suggestions.suggest(["defamatory"], FakeGenerator(lambda p: "  It might   help to\nsoften the wording  ").generate)
-    assert one == {"label": "defamatory", "text": "It might help to soften the wording.", "source": "model"}
+    [one] = suggestions.suggest(["defamatory"], DRAFT, generate=FakeGenerator(lambda p: "  It might   help to\nsoften the rail wording  ").generate)
+    assert one == {"label": "defamatory", "rule": RUBRIC["defamatory"],
+                   "text": "It might help to soften the rail wording.", "source": "model"}
 
 
 def test_unusable_model_text_falls_back_to_the_wording_for_that_label_only():
     replies = iter(["You must rewrite it.", "", GENTLE])
-    result = suggestions.suggest(["defamatory", "joke_or_nonsense", "foi_request"],
-                                 FakeGenerator(lambda p: next(replies)).generate)
+    result = suggestions.suggest(["defamatory", "joke_or_nonsense", "foi_request"], DRAFT,
+                                 generate=FakeGenerator(lambda p: next(replies)).generate)
     assert [r["source"] for r in result] == ["template", "template", "model"]
     assert result[0]["text"] == suggestions.TEMPLATES["defamatory"]
     assert result[1]["text"] == suggestions.TEMPLATES["joke_or_nonsense"]
@@ -111,19 +113,53 @@ def test_unusable_model_text_falls_back_to_the_wording_for_that_label_only():
 
 def test_prompts_go_to_the_model_in_one_batch_in_label_order():
     fake = FakeGenerator()
-    suggestions.suggest(["foi_request", "defamatory"], fake.generate)
-    assert fake.calls == [[suggestions.prompt_for("foi_request"), suggestions.prompt_for("defamatory")]]
+    suggestions.suggest(["foi_request", "defamatory"], DRAFT, ["Build railways"], fake.generate)
+    assert fake.calls == [[suggestions.prompt_for(label, DRAFT, ["Build railways"])
+                           for label in ("foi_request", "defamatory")]]
+
+
+def test_the_model_sees_the_whole_draft_and_the_similar_petitions():
+    draft = {"title": "Fix  the trains", "summary": "They are late.", "details": "Line 1.\nLine 2."}
+    prompt = suggestions.prompt_for("defamatory", draft, ["Fund rail", "Run more trains"])
+    for part in ("Title: Fix the trains", "Background: They are late.", "Details: Line 1. Line 2.",
+                 "Similar open petitions: Fund rail; Run more trains"):
+        assert part in prompt.splitlines()
+    assert "Similar open petitions: none" in suggestions.prompt_for("defamatory", DRAFT)
+
+
+@pytest.mark.parametrize("text, problem", [
+    (GENTLE, None),
+    ("You must fund the rail lines.", "not gentle"),
+    ("You could leave the word shite out of the rail request.", "swearing"),
+    ("You might consider asking for more hospital beds.", "not about this draft"),
+])
+def test_problem_with_says_why_a_text_is_not_shown(text, problem):
+    assert suggestions.problem_with(text, DRAFT) == problem
+
+
+def test_a_flagged_duplicate_reaches_the_model_and_gets_its_own_suggestion():
+    fake = FakeGenerator()
+    result = advice.build_result(message(["defamatory"], [candidate(5, action="Build northern rail")]), fake.generate)
+    assert [s["label"] for s in result["suggestions"]] == [suggestions.DUPLICATE, "defamatory"]
+    assert all("Similar open petitions: Build northern rail" in prompt for prompt in fake.calls[0])
+
+
+def test_a_message_without_a_draft_is_refused():
+    msg = message(["defamatory"])
+    del msg["draft"]
+    with pytest.raises(advice.ServiceError, match="'draft'"):
+        advice.build_result(msg)
 
 
 def test_without_a_model_the_wording_is_used():
-    result = suggestions.suggest(["defamatory", "foi_request"])
+    result = suggestions.suggest(["defamatory", "foi_request"], DRAFT)
     assert [r["source"] for r in result] == ["template", "template"]
-    assert suggestions.suggest([]) == []
+    assert suggestions.suggest([], DRAFT) == []
 
 
 def test_model_returning_the_wrong_number_of_texts_is_an_error():
     with pytest.raises(RuntimeError, match="1 texts for 2 prompts"):
-        suggestions.suggest(["defamatory", "foi_request"], lambda prompts: [GENTLE])
+        suggestions.suggest(["defamatory", "foi_request"], DRAFT, generate=lambda prompts: [GENTLE])
 
 
 # ───────────────────────────── the request ──────────────────────────
@@ -172,10 +208,9 @@ def test_petition_entry_is_tidy_and_linked():
 
 def test_text_with_duplicates_only():
     result = advice.build_result(message(candidates=[candidate(11, signatures=1234)]), petition_url=URL)
-    assert result["suggestions"] == []
+    assert [s["label"] for s in result["suggestions"]] == [suggestions.DUPLICATE] and result["violations"] == []
     assert "A petition that is already open" in result["text"]
     assert "- Fund new rail lines in the north (1,234 signatures)\n  https://example.test/p/11" in result["text"]
-    assert "improved" not in result["text"]
 
 
 def test_text_with_several_duplicates_and_a_single_signature():
@@ -210,13 +245,14 @@ def test_limits_on_petitions_and_suggestions():
     msg["classifier"]["scores"].update(defamatory=0.99, foi_request=0.8, joke_or_nonsense=0.7)
     result = advice.build_result(msg, max_petitions=2, max_suggestions=2, petition_url=URL)
     assert [p["id"] for p in result["petitions"]] == [1, 2]
-    assert [s["label"] for s in result["suggestions"]] == ["defamatory", "foi_request"]
+    assert [s["label"] for s in result["suggestions"]] == [suggestions.DUPLICATE, "defamatory", "foi_request"]
+    assert [v["label"] for v in result["violations"]] == labels  # every raised label, not only those with advice
 
 
 def test_the_wording_around_the_content_is_not_assertive():
     result = advice.build_result(message(LABELS, [candidate(1), candidate(2)]), petition_url=URL)
     assert not suggestions.ASSERTIVE.search(result["text"])
-    assert len(result["suggestions"]) == advice.build_result.__kwdefaults__["max_suggestions"]
+    assert len(result["suggestions"]) == advice.build_result.__kwdefaults__["max_suggestions"] + 1  # and the duplicate
 
 
 # ───────────────────── over the wire, and with its neighbours ───────
@@ -234,8 +270,8 @@ def test_round_trip_over_the_wire(generator_address):
     result = call(generator_address, message(["no_clear_action"], [candidate(42)]), timeout=5)
     assert isinstance(result["text"], str) and result["text"].strip()
     assert "https://example.test/p/42" in result["text"]
-    assert result["suggestions"] == [{"label": "no_clear_action", "text": suggestions.TEMPLATES["no_clear_action"],
-                                      "source": "template"}]
+    assert result["suggestions"][1:] == [{"label": "no_clear_action", "rule": RUBRIC["no_clear_action"],
+                                          "text": suggestions.TEMPLATES["no_clear_action"], "source": "template"}]
     assert result["petitions"][0]["id"] == 42
 
 
@@ -262,7 +298,7 @@ def scheduler_module():
 
 
 def test_accepts_what_the_schedulers_combine_builds():
-    job = types.SimpleNamespace(id="b" * 64)
+    job = types.SimpleNamespace(id="b" * 64, fields=DRAFT)
     classifier_result = {"scores": {label: 0.1 for label in LABELS} | {"foi_request": 0.8}, "labels": ["foi_request"]}
     checker_result = {"candidates": [candidate(9)]}
     combined = scheduler_module().combine(job, classifier_result, checker_result)
@@ -281,7 +317,7 @@ def test_the_website_accepts_the_reply_and_shows_the_text(generator_address):
     combine = scheduler_module().combine
 
     def advise(request):  # stands in for the scheduler: the real combine(), then the real generator
-        job = types.SimpleNamespace(id=request["id"])
+        job = types.SimpleNamespace(id=request["id"], fields={k: request[k] for k in DRAFT})
         classifier_result = {"scores": {"no_clear_action": 0.9, "defamatory": 0.7},
                              "labels": ["no_clear_action", "defamatory"]}
         checker_result = {"candidates": [candidate(123456)]}

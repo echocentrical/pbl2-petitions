@@ -2,7 +2,7 @@
 
     python -m scripts.try_it classifier "text to classify"
     python -m scripts.try_it checker "title" "summary" ["details"]
-    python -m scripts.try_it generator [label ...] [--petition ID]
+    python -m scripts.try_it generator [label ...] [--petition ID] [--title T --summary S --details D]
     python -m scripts.try_it scheduler "title" "summary" ["details"]
 
 Run it from the project root. Addresses and timeouts come from app.config. "scheduler" sends a draft through
@@ -48,6 +48,9 @@ def main():
     three = commands.add_parser("generator")
     three.add_argument("labels", nargs="*", choices=LABELS, metavar="label")
     three.add_argument("--petition", type=int, help="include a likely duplicate with this petition id")
+    three.add_argument("--title", default="Sort out the buses")
+    three.add_argument("--summary", default="Buses in my town are late every day and nobody does anything about it.")
+    three.add_argument("--details", default="")
     args = parser.parse_args()
 
     if args.command == "classifier":
@@ -65,7 +68,7 @@ def main():
         if args.petition:
             candidates = [{"petition_id": args.petition, "action": "Example: a petition that asks for the same thing",
                            "signatures": 1234, "score": 0.99, "decision": "same_requested_action"}]
-        message = {"id": new_id({"labels": args.labels}),
+        message = {"id": new_id({"labels": args.labels}), "draft": draft_of(args),
                    "classifier": {"scores": {label: 0.9 for label in args.labels}, "labels": args.labels},
                    "duplication_checker": {"candidates": candidates}}
 

@@ -96,6 +96,10 @@ textarea { resize: vertical; }
 .advice-panel .research-note { overflow-wrap: anywhere; }
 .advice-panel h3 { margin: 20px 0 8px; }
 .advice-panel h2 + h3 { margin-top: 0; }
+.suggestion-list { list-style: none; margin: 0 0 12px; padding: 0; }
+.suggestion { padding: 10px 0; border-bottom: 1px solid #cbc7d4; overflow-wrap: anywhere; }
+.suggestion:first-child { padding-top: 0; }
+.suggestion strong, .suggestion span { display: block; }
 .match-list { list-style: none; margin: 0 0 12px; padding: 0; }
 .match { display: grid; grid-template-columns: 1.4em minmax(0, 1fr); gap: 8px; padding: 10px 0; border-bottom: 1px solid #cbc7d4; }
 .match:first-child { padding-top: 0; }

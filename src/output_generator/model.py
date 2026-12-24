@@ -1,26 +1,16 @@
 import torch
 from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
+from src.device import pick_device
+
 from . import config
-
-
-def pick_device() -> torch.device:
-    if config.DEVICE != "auto":
-        return torch.device(config.DEVICE)
-    if torch.cuda.is_available():
-        try:
-            torch.zeros(1, device="cuda")  # confirm the GPU is actually usable
-            return torch.device("cuda")
-        except RuntimeError:
-            pass
-    return torch.device("cpu")
 
 
 class Generator:
     """The fine-tuned flan-t5 model: prompts in, suggestion texts out."""
 
     def __init__(self):
-        self.device = pick_device()
+        self.device = pick_device(config.DEVICE)
         self.tokenizer = AutoTokenizer.from_pretrained(config.MODEL_DIR)
         self.model = AutoModelForSeq2SeqLM.from_pretrained(config.MODEL_DIR).to(self.device).eval()
 
@@ -37,7 +27,7 @@ class Generator:
             tokens = self.model.generate(
                 **inputs,
                 max_new_tokens=config.MAX_NEW_TOKENS,
-                do_sample=False,  # the same labels give the same advice
+                do_sample=False,  # the same draft gives the same advice
                 num_beams=4,
                 no_repeat_ngram_size=3,
                 early_stopping=True,

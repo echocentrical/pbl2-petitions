@@ -428,11 +428,25 @@ function duplicateRows({ threshold, petitions }) {
       </div></li>`).join('')}</ol>
     <p class="research-note">The bar shows how close each petition’s text is in meaning to yours (cosine similarity). Petitions at or past the line (${threshold.toFixed(2)}) are flagged as likely duplicates. Links open the petition on the official site.</p>`;
 }
-function adviceResult({ id, text, duplicates }) {
+// One entry per problem found. The note says whether the model wrote the text for this draft or it is fixed wording.
+function suggestionRows(suggestions) {
+  return `<ul class="suggestion-list">${suggestions.map(row => `<li class="suggestion">
+      <strong>${escape(row.rule)}</strong>
+      <span>${escape(row.text)}</span>
+      <span class="match-meta">${row.generated ? 'Written for your draft by the model' : 'Standard wording for this rule'}</span></li>`).join('')}</ul>
+    <p class="research-note">These are only suggestions, and the check can be wrong. You know your petition best.</p>`;
+}
+function violationSummary(violations, suggestions) {
+  const shown = new Set(suggestions.map(row => row.label));
+  const others = violations.filter(row => !shown.has(row.label));
+  return others.length ? `<p>Also possibly: ${others.map(row => escape(row.rule.toLowerCase())).join('; ')}.</p>` : '';
+}
+function adviceResult({ id, text, violations, suggestions, duplicates }) {
   return `<h3 class="heading-4">Similar open petitions</h3>
     ${duplicates ? duplicateRows(duplicates) : '<p>The duplicate check was unavailable, so similar petitions aren’t shown.</p>'}
     <h3 class="heading-4">Advice</h3>
-    <p class="text-preserve">${escape(text)}</p>
+    ${suggestions?.length ? suggestionRows(suggestions) + violationSummary(violations, suggestions)
+      : `<p class="text-preserve">${escape(text)}</p>`}
     <p class="research-note">Request ${escape(id.slice(0, 12))}…</p>
     <div class="button-group">${button('Get advice again', 'get-advice')}</div>`;
 }

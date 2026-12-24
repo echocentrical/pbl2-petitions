@@ -1,12 +1,13 @@
 """Suggestions for the labels the classifier raised.
 
 A label is a rule the petition may be breaking (see src/classifier/labels.py). For each raised label the
-fine-tuned flan-t5 model writes a sentence or two on how the petition might be improved. What it is given,
-and what the fine-tuning examples must use as input, is prompt_for(label).
+fine-tuned flan-t5 model writes a few sentences on how this draft might be improved. DUPLICATE is handled the
+same way when the duplication checker flags an open petition. What the model is given, and what the
+fine-tuning examples (scripts/build_generator_pairs.py) use as input, is prompt_for.
 
-The model's text is used only if it reads as a suggestion and not as an order (is_gentle). Otherwise
-the fixed wording in TEMPLATES is used for that label, so the website never shows something assertive.
-TEMPLATES also make good first training targets for the fine-tune.
+The model's text is used only if problem_with finds nothing wrong: it reads as a suggestion and not as an
+order, it is about this draft, and it repeats no swearing. Otherwise the fixed wording in WORDING is used, so
+the website never shows something assertive. "source" says which of the two a suggestion is.
 """
 import re
 
@@ -61,6 +62,13 @@ TEMPLATES = {
         "change you would like and to put it in measured terms."),
 }
 
+# Not a classifier label: the suggestion written when the duplication checker flags an open petition.
+DUPLICATE = "duplicate"
+WORDING = {**TEMPLATES, DUPLICATE: (
+    "An open petition seems to ask for much the same thing. You might consider adding your signature to it, or "
+    "saying in the title what your petition asks for that the open one does not.")}
+PROBLEMS = {**RUBRIC, DUPLICATE: "Asks for the same thing as a petition that is already open"}
+
 # Words that make a sentence an instruction or a certainty rather than a suggestion.
 ASSERTIVE = re.compile(
     r"\b(must|mustn't|have to|has to|had to|need to|needs to|required|always|never|definitely|certainly"
@@ -69,10 +77,28 @@ ASSERTIVE = re.compile(
 HEDGE = re.compile(r"\b(may|might|could|perhaps|possibly|consider|worth|it can help|one option)\b", re.I)
 
 
-def prompt_for(label: str) -> str:
-    """The model's input for one label. Fine-tune on exactly this text."""
-    return ("Suggest, gently and without being assertive, how a UK Parliament petition might be improved. "
-            f"The petition may have this problem: {RUBRIC[label]}.")
+SWEARING = re.compile(r"\b(f+[u*]+c*k\w*|sh[i1*]t\w*|bastards?|wank\w*|twat\w*|arse\w*|bollocks|cunt\w*|crap)\b", re.I)
+STOPWORDS = set("about after again also because been before being could does from government have into more much other "
+                "over parliament petition should some such than that their them then there these they this those "
+                "through very want were what when where which while will with would your".split())
+
+
+def prompt_for(label: str, draft: dict, similar: list[str] = ()) -> str:
+    """The model's input for one label. Fine-tune on exactly this text.
+
+    draft has "title", "summary" and "details"; similar holds the titles of open petitions the duplication
+    checker flagged. The draft's details come last, so a long draft loses only their end to truncation.
+    label is a classifier label or DUPLICATE.
+    """
+    return "\n".join((
+        "Suggest, gently and without being assertive, how this UK Parliament petition might be improved "
+        "while keeping what its author wants.",
+        f"Problem: {PROBLEMS[label]}.",
+        f"Similar open petitions: {'; '.join(' '.join(title.split()) for title in similar) or 'none'}",
+        f"Title: {' '.join(draft['title'].split())}",
+        f"Background: {' '.join(draft['summary'].split())}",
+        f"Details: {' '.join(draft['details'].split()) or 'none'}",
+    ))
 
 
 def clean(text: str) -> str:
@@ -87,22 +113,40 @@ def is_gentle(text: str) -> bool:
     return MIN_CHARS <= len(text) <= MAX_CHARS and not ASSERTIVE.search(text) and bool(HEDGE.search(text))
 
 
-def suggest(labels: list[str], generate=None) -> list[dict]:
-    """One suggestion per label, in the order given: {"label", "text", "source": "model" | "template"}.
+def words(text: str) -> set[str]:
+    """The words that say what a text is about."""
+    return {word for word in re.findall(r"[a-z]{4,}", text.lower()) if word not in STOPWORDS}
+
+
+def problem_with(text: str, draft: dict) -> str | None:
+    """Why a text is not shown as a suggestion for this draft, or None."""
+    if not is_gentle(text):
+        return "not gentle"
+    if SWEARING.search(text):
+        return "swearing"
+    if not words(text) & words(" ".join(draft.values())):
+        return "not about this draft"
+    return None
+
+
+def suggest(labels: list[str], draft: dict, similar: list[str] = (), generate=None) -> list[dict]:
+    """One suggestion per label, in the order given: {"label", "rule", "text", "source": "model" | "template"}.
 
     generate maps a list of prompts to a list of texts (the model). Without it every suggestion
-    comes from TEMPLATES.
+    comes from WORDING.
     """
-    drafts = generate([prompt_for(label) for label in labels]) if generate and labels else [""] * len(labels)
-    if len(drafts) != len(labels):
-        raise RuntimeError(f"the model returned {len(drafts)} texts for {len(labels)} prompts")
+    prompts = [prompt_for(label, draft, similar) for label in labels]
+    texts = generate(prompts) if generate and labels else [""] * len(labels)
+    if len(texts) != len(labels):
+        raise RuntimeError(f"the model returned {len(texts)} texts for {len(labels)} prompts")
     results = []
-    for label, draft in zip(labels, drafts):
-        text = clean(draft or "")
-        if is_gentle(text):
-            results.append({"label": label, "text": text, "source": "model"})
+    for label, text in zip(labels, texts):
+        text = clean(text or "")
+        rule = PROBLEMS[label]
+        if problem_with(text, draft) is None:
+            results.append({"label": label, "rule": rule, "text": text, "source": "model"})
         else:
-            results.append({"label": label, "text": TEMPLATES[label], "source": "template"})
+            results.append({"label": label, "rule": rule, "text": WORDING[label], "source": "template"})
     return results
 
 

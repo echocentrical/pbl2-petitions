@@ -54,11 +54,18 @@ class AdviceRouteTests(unittest.TestCase):
                       {'petition_id': 12, 'action': 'Electrify rail', 'signatures': 40, 'score': .03,
                        'cosine': .81, 'decision': 'below_threshold', 'explanation': 'cosine=0.810'}]
         status, body = self.post({'text': 'Name the rail lines you want funded.',
+                                  'violations': [{'label': 'no_clear_action', 'rule': 'No clear action', 'score': .8}],
+                                  'suggestions': [{'label': 'no_clear_action', 'rule': 'No clear action',
+                                                   'text': 'Name the lines.', 'source': 'model'},
+                                                  {'label': 'defamatory', 'rule': 'Is defamatory',
+                                                   'text': 'Fixed.', 'source': 'template'}],
                                   'duplicates': {'threshold': .92, 'candidates': candidates}})
         self.assertEqual(status, 200)
         self.assertRegex(body['id'], r'^[0-9a-f]{64}$')
         self.assertEqual(self.seen, [{'id': body['id'], **DRAFT}])
         self.assertEqual(body['text'], 'Name the rail lines you want funded.')
+        self.assertEqual(body['violations'], [{'label': 'no_clear_action', 'rule': 'No clear action', 'score': .8}])
+        self.assertEqual([s['generated'] for s in body['suggestions']], [True, False])
         self.assertEqual(body['duplicates'], {'threshold': .92, 'petitions': [
             {'petition_id': 11, 'action': 'Fund new rail lines', 'signatures': 500, 'cosine': .946, 'likely_duplicate': True},
             {'petition_id': 12, 'action': 'Electrify rail', 'signatures': 40, 'cosine': .81, 'likely_duplicate': False}]})

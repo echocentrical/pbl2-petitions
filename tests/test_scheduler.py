@@ -72,7 +72,7 @@ def mock_handler(name, delay, log, silent, errors):
         log.append((name, "send", mid))
         if name == "C":
             return {"final": "C", "classifier_got": message["classifier"]["got"],
-                    "checker_got": message["duplication_checker"]["got"]}
+                    "checker_got": message["duplication_checker"]["got"], "draft": message["draft"]}
         return {"got": message}
 
     return handle
@@ -192,6 +192,7 @@ def test_each_program_gets_its_own_request(tmp_path):
     assert r["final"] == "C"
     assert r["classifier_got"] == {"id": draft_id(1), "text": "a\nb\nc"}  # classifier format: id + text
     assert r["checker_got"] == {"id": draft_id(1), "title": "a", "summary": "b", "details": "c"}
+    assert r["draft"] == {"title": "a", "summary": "b", "details": "c"}  # the generator gets the draft too
     assert r["duplicates"] == {"got": r["checker_got"]}  # the checker's result, passed on for the website
 
 
@@ -326,3 +327,12 @@ def test_a_request_the_backend_gave_up_on_is_skipped(tmp_path):
     assert first["final"] == "C" and third["final"] == "C"
     assert not seen  # no program ever saw the abandoned request
     assert again["final"] == "C"
+
+def test_classifier_and_duplication_checker_run_at_the_same_time(tmp_path):
+    async def scenario():
+        async with pipeline(tmp_path, delays=(0.3, 0.3, 0.01)) as (address, log):
+            await ask(address, job(1))
+            return [entry[:2] for entry in log]
+
+    log = asyncio.run(scenario())
+    assert set(log[:2]) == {("A", "recv"), ("B", "recv")}  # both started before either finished

@@ -2,21 +2,24 @@
 
 Input (what the scheduler's combine() builds):
     {"id": ...,
+     "draft": {"title", "summary", "details"},
      "classifier": {"scores": {label: probability}, "labels": [raised labels]},
      "duplication_checker": {"candidates": [{"petition_id", "action", "signatures", "score", "decision", ...}]}}
 
-Output (the website shows "text"; the other two fields are the same content in structured form):
+Output ("text" is the whole advice as plain text; the other fields are the same content in structured form):
     {"text": "...",
-     "suggestions": [{"label", "text", "source"}],
+     "violations": [{"label", "rule", "score"}],          every raised label, most likely first
+     "suggestions": [{"label", "rule", "text", "source"}],   source: "model" (written for this draft) or "template"
      "petitions": [{"id", "action", "signatures", "url"}]}
 
-Only candidates the duplication checker marked same_requested_action are suggested, strongest first.
+Only candidates the duplication checker marked same_requested_action are suggested, strongest first. When there
+are any, the model sees their titles and the first suggestion, labelled "duplicate", is about them.
 """
-from protocol import ServiceError
+from protocol import ServiceError, read_draft
 
-from src.classifier.labels import LABELS
+from src.classifier.labels import LABELS, RUBRIC
 
-from .suggestions import suggest
+from .suggestions import DUPLICATE, suggest
 
 SAME_ACTION = "same_requested_action"  # the duplication checker's decision for a likely duplicate
 DEFAULT_URL = "https://petition.parliament.uk/petitions/{id}"
@@ -108,6 +111,14 @@ def compose_text(petitions: list[dict], suggestions: list[dict]) -> str:
 
 def build_result(message, generate=None, *, max_petitions=3, max_suggestions=5, petition_url=DEFAULT_URL) -> dict:
     labels, duplicates = read_request(message)
+    if not isinstance(message.get("draft"), dict):
+        raise ServiceError("'draft' must be an object with a title, a summary and details")
+    _, draft = read_draft({**message["draft"], "id": message.get("id")})
+    scores = message["classifier"].get("scores", {})
     petitions = [petition_entry(item, petition_url) for item in duplicates[:max_petitions]]
-    suggestions = suggest(labels[:max_suggestions], generate)
-    return {"text": compose_text(petitions, suggestions), "suggestions": suggestions, "petitions": petitions}
+    suggestions = suggest(([DUPLICATE] if petitions else []) + labels[:max_suggestions], draft,
+                          [p["action"] for p in petitions], generate)
+    return {"text": compose_text(petitions, suggestions),
+            "violations": [{"label": label, "rule": RUBRIC[label], "score": _number(scores.get(label))}
+                           for label in labels],
+            "suggestions": suggestions, "petitions": petitions}

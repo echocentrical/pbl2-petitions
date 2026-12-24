@@ -5,11 +5,12 @@
 Listens on the [output_generator] host and port in app.config and speaks the wire format in
 protocol.py: one request and one reply per connection.
 
-    request  {"id": ..., "classifier": {"scores": {...}, "labels": [...]},
+    request  {"id": ..., "draft": {"title", "summary", "details"},
+                         "classifier": {"scores": {...}, "labels": [...]},
                          "duplication_checker": {"candidates": [...]}}
-    result   {"text": "...", "suggestions": [...], "petitions": [...]}      (see advice.py)
+    result   {"text": "...", "violations": [...], "suggestions": [...], "petitions": [...]}      (see advice.py)
 
-The scheduler passes the result on to the website, which shows "text". With use_model = false
+The scheduler passes the result on to the website, which shows the violations and suggestions. With use_model = false
 every suggestion is written from the built-in wording and no model is loaded.
 """
 import threading
@@ -42,13 +43,13 @@ def main():
     if config.USE_MODEL:
         if not config.MODEL_DIR.is_dir():
             raise SystemExit(f"model folder not found: {config.MODEL_DIR}\n"
-                             "Run `python -m scripts.make_mock_generator`, or set use_model = false in "
+                             "See \"Generator checkpoint\" in README.md, or set use_model = false in "
                              "[output_generator] of app.config.")
         from .model import Generator  # imports torch, so only when a model is used
-        from .suggestions import LABELS, prompt_for
+        from .suggestions import DUPLICATE, prompt_for
 
         generator = Generator()
-        generator.generate([prompt_for(LABELS[0])])  # the first pass is slow; take it before accepting requests
+        generator.generate([prompt_for(DUPLICATE, {"title": "warm-up", "summary": "", "details": ""})])  # the first pass is slow; take it before accepting requests
     tcp = server(make_handler(generator), config.HOST, config.PORT, "output generator")
     mode = f"model on {generator.device}" if generator else "built-in wording only"
     print(f"output generator listening on {config.HOST}:{config.PORT} ({mode})", flush=True)

@@ -12,7 +12,7 @@ a 4-byte big-endian length followed by UTF-8 JSON, replies shaped
   backend   -> scheduler           : {"id", "title", "summary", "details"}    (checked with protocol.read_draft)
   scheduler -> classifier          : {"id", "text": "<title>\\n<summary>\\n<details>"}   (blank parts left out)
   scheduler -> duplication_checker : {"id", "title", "summary", "details"}
-  scheduler -> output_generator    : {"id", "classifier": <result>, "duplication_checker": <result>}   (see combine())
+  scheduler -> output_generator    : {"id", "draft", "classifier": <result>, "duplication_checker": <result>}   (see combine())
   scheduler -> backend             : the output generator's result plus "duplicates" (the duplication
                                      checker's result, so the website can show the top 5), or an error
                                      reply if any of the three failed or timed out
@@ -88,11 +88,8 @@ class ProgramError(Exception):
 
 
 def combine(job: "Job", classifier_result: dict, checker_result: dict) -> dict:
-    """Build the output generator's message from the classifier's and the duplication checker's results.
-
-    EDIT THIS to whatever format the output generator expects.
-    """
-    return {"id": job.id, "classifier": classifier_result, "duplication_checker": checker_result}
+    """Build the output generator's message from the draft and the classifier's and duplication checker's results."""
+    return {"id": job.id, "draft": job.fields, "classifier": classifier_result, "duplication_checker": checker_result}
 
 
 @dataclass

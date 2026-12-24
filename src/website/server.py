@@ -16,9 +16,10 @@ failed refresh keeps the old file and is retried after the same interval.
 
 POST /api/advice {"title", "summary", "details"} gives the draft a unique id (SHA-256 of the texts
 and a nonce, protocol.new_id) and sends both over TCP to the scheduler at the [scheduler] host and
-port in app.config. The scheduler replies {"text", "duplicates"}, where duplicates is the duplication
-checker's result passed on unchanged ({"threshold", "candidates"}). Returns {"id", "text",
-"duplicates": {"threshold", "petitions": [{"petition_id", "action", "signatures", "cosine",
+port in app.config. The scheduler replies {"text", "violations", "suggestions", "duplicates"}, where
+duplicates is the duplication checker's result passed on unchanged ({"threshold", "candidates"}). Returns
+{"id", "text", "violations": [{"label", "rule", "score"}], "suggestions": [{"label", "rule", "text",
+"generated"}], "duplicates": {"threshold", "petitions": [{"petition_id", "action", "signatures", "cosine",
 "likely_duplicate"}]}}. duplicates is null when the reply has none or it is malformed, so advice still
 shows. 503 {"id", "error"} if the scheduler fails or its reply has no text.
 """
@@ -56,6 +57,14 @@ def top_petitions(result):
                            'signatures': int(row['signatures']), 'cosine': float(row['cosine']),
                            'likely_duplicate': row['decision'] == 'same_requested_action'}
                           for row in result['candidates']]}
+
+
+def structured_advice(result):
+    """The generator's violations and suggestions as the page shows them. generated: the model wrote the text."""
+    return {'violations': [{'label': str(row['label']), 'rule': str(row['rule']), 'score': float(row['score'])}
+                           for row in result['violations']],
+            'suggestions': [{'label': str(row['label']), 'rule': str(row['rule']), 'text': str(row['text']),
+                             'generated': row['source'] == 'model'} for row in result['suggestions']]}
 
 
 class Refresher:
@@ -160,7 +169,12 @@ class Handler(SimpleHTTPRequestHandler):
         except (KeyError, TypeError, ValueError) as error:
             self.log_error('advice %s: no usable duplicates in scheduler reply: %r', draft_id, error)
             duplicates = None
-        self.send_json(200, {'id': draft_id, 'text': text, 'duplicates': duplicates})
+        try:
+            advice = structured_advice(result)
+        except (KeyError, TypeError, ValueError) as error:
+            self.log_error('advice %s: no usable violations or suggestions in scheduler reply: %r', draft_id, error)
+            advice = {'violations': None, 'suggestions': None}  # the page shows the plain text instead
+        self.send_json(200, {'id': draft_id, 'text': text, **advice, 'duplicates': duplicates})
 
     def send_json(self, status, value):
         body = json.dumps(value, ensure_ascii=False).encode()
