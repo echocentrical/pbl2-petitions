@@ -7,6 +7,10 @@ __pycache__/
 /dataset/*
 !/dataset/README.md
 !/dataset/rejected/
+!/dataset/recommendations/
+/dataset/recommendations/*
+!/dataset/recommendations/targets.jsonl
+!/dataset/recommendations/writing_guide.md
 /dataset/rejected/*
 !/dataset/rejected/build.py
 !/dataset/rejected/build_rare.py

@@ -6,8 +6,9 @@ same way when the duplication checker flags an open petition. What the model is 
 fine-tuning examples (scripts/build_generator_pairs.py) use as input, is prompt_for.
 
 The model's text is used only if problem_with finds nothing wrong: it reads as a suggestion and not as an
-order, it is about this draft, and it repeats no swearing. Otherwise the fixed wording in WORDING is used, so
-the website never shows something assertive. "source" says which of the two a suggestion is.
+order, it is about this draft, it repeats no swearing, and its example wording does not break the same rule.
+Otherwise the fixed wording in WORDING is used, so the website never shows something assertive.
+"source" says which of the two a suggestion is.
 """
 import re
 
@@ -78,6 +79,25 @@ HEDGE = re.compile(r"\b(may|might|could|perhaps|possibly|consider|worth|it can h
 
 
 SWEARING = re.compile(r"\b(f+[u*]+c*k\w*|sh[i1*]t\w*|bastards?|wank\w*|twat\w*|arse\w*|bollocks|cunt\w*|crap)\b", re.I)
+# Example wording in single quotes, which may itself hold apostrophes: up to the last one before the next quote opens.
+EXAMPLE = re.compile(r"(?<!\w)'(?=\w)((?:(?!(?<!\w)'(?=\w)).)+)'(?=[\s.,;?!]|$)")
+# Example wording that still breaks the rule it is meant to fix.
+SAME_PROBLEM = {label: re.compile(rf"\b({pattern})\b", re.I) for label, pattern in {
+    "job_request": r"resign\w*|sack\w*|fire|dismiss\w*|step down|appoint\w*|arrest\w*",
+    "honours_request": r"knight\w*|damehoods?|peerages?|[omc]be|george cross|lordships?",
+    "no_confidence_vote": r"(no|of) confidence",
+    "party_political": r"labour|tory|tories|conservatives?|lib(eral)? dem\w*|reform uk|ukip|snp|green party",
+    "offensive_or_extreme": r"deport\w*|execut(e|ed|ion|ions)|hang(ed|ing)?|castrat\w*|kill\w*|tortur\w*",
+}.items()}
+# A name of two or more words in running text. Offices and places are not who a claim is about.
+NAME = re.compile(r"\b[A-Z][a-z]+(?: [A-Z][a-z]+)+\b")
+NOT_A_NAME = re.compile(
+    r"government|parliament|minister|secretary|office|department|house of|united|kingdom|england", re.I)
+# Capitalised only because they start a sentence, as in "In Iraq".
+OPENERS = set("a an and as at but by for from he her his how if in is it my no of on our she that the they this to we "
+              "when why".split())
+# Problems of wording: the same request in other words is what the author should get.
+REWORDED = {"offensive_language", "defamatory", "party_political", "advert_or_spam"}
 STOPWORDS = set("about after again also because been before being could does from government have into more much other "
                 "over parliament petition should some such than that their them then there these they this those "
                 "through very want were what when where which while will with would your".split())
@@ -102,7 +122,7 @@ def prompt_for(label: str, draft: dict, similar: list[str] = ()) -> str:
 
 
 def clean(text: str) -> str:
-    text = " ".join(text.split())
+    text = " ".join(text.split()).replace("\u2018", "'").replace("\u2019", "'")
     if text and text[-1] not in ".!?":
         text += "."
     return text
@@ -118,14 +138,42 @@ def words(text: str) -> set[str]:
     return {word for word in re.findall(r"[a-z]{4,}", text.lower()) if word not in STOPWORDS}
 
 
-def problem_with(text: str, draft: dict) -> str | None:
-    """Why a text is not shown as a suggestion for this draft, or None."""
-    if not is_gentle(text):
+def names_a_person(example: str, draft: dict[str, str]) -> bool:
+    """Whether example wording repeats a name from the draft. Two of its words are enough, as the model misspells."""
+    said = set(re.findall(r"[a-z]+", example.lower())) - OPENERS
+    names = [name for part in ("summary", "details") for name in NAME.findall(draft[part])]
+    return any(len(said & set(name.lower().split())) >= 2 for name in names if not NOT_A_NAME.search(name))
+
+
+def quotes_in(text: str) -> list[str]:
+    """What a suggestion quotes. The last one is its example wording, earlier ones repeat the draft or a petition."""
+    return [quote for quote in EXAMPLE.findall(text) if len(quote) >= 12]
+
+
+def example_in(text: str) -> str | None:
+    quotes = quotes_in(text)
+    return quotes[-1] if quotes else None
+
+
+def problem_with(text: str, draft: dict, label: str) -> str | None:
+    """Why a text is not shown as a suggestion about this problem in this draft, or None."""
+    own = text
+    for quote in quotes_in(text)[:-1]:  # an open petition may be called "Do not close our library"
+        own = own.replace(quote, "")
+    if len(text) > MAX_CHARS or not is_gentle(own):
         return "not gentle"
     if SWEARING.search(text):
         return "swearing"
     if not words(text) & words(" ".join(draft.values())):
         return "not about this draft"
+    if example := example_in(text):
+        if label in SAME_PROBLEM and SAME_PROBLEM[label].search(example):
+            return "example has the same problem"
+        if label == "defamatory" and names_a_person(example, draft):
+            return "example names the person"
+        title, wanted = words(draft["title"]), words(example)
+        if label not in REWORDED and title and len(title & wanted) >= 0.8 * len(title | wanted):
+            return "example repeats the title"
     return None
 
 
@@ -143,7 +191,7 @@ def suggest(labels: list[str], draft: dict, similar: list[str] = (), generate=No
     for label, text in zip(labels, texts):
         text = clean(text or "")
         rule = PROBLEMS[label]
-        if problem_with(text, draft) is None:
+        if problem_with(text, draft, label) is None:
             results.append({"label": label, "rule": rule, "text": text, "source": "model"})
         else:
             results.append({"label": label, "rule": rule, "text": WORDING[label], "source": "template"})

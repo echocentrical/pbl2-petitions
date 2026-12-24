@@ -127,14 +127,38 @@ def test_the_model_sees_the_whole_draft_and_the_similar_petitions():
     assert "Similar open petitions: none" in suggestions.prompt_for("defamatory", DRAFT)
 
 
-@pytest.mark.parametrize("text, problem", [
-    (GENTLE, None),
-    ("You must fund the rail lines.", "not gentle"),
-    ("You could leave the word shite out of the rail request.", "swearing"),
-    ("You might consider asking for more hospital beds.", "not about this draft"),
+@pytest.mark.parametrize("text, label, problem", [
+    (GENTLE, "defamatory", None),
+    ("You must fund the rail lines.", "defamatory", "not gentle"),
+    ("The open petition 'Don't cut rail lines' may cover this. You could ask for 'Fund rail repairs'.", "duplicate", None),
+    ("The open petition 'Fund rail lines' may cover this. You could ask for 'Never cut rail'.", "duplicate", "not gentle"),
+    ("You could leave the word shite out of the rail request.", "offensive_language", "swearing"),
+    ("You might consider asking for more hospital beds.", "defamatory", "not about this draft"),
+    ("You could ask for 'Sack the rail minister at once'.", "job_request", "example has the same problem"),
+    ("'Sack the rail minister' may be a job request. You could ask for 'Fund rail repairs'.", "job_request", None),
+    ("You could ask for 'Fund the rail lines'.", "no_clear_action", "example repeats the title"),
+    ("You could ask for 'Fund the rail lines'.", "offensive_language", None),  # the same request, reworded
 ])
-def test_problem_with_says_why_a_text_is_not_shown(text, problem):
-    assert suggestions.problem_with(text, DRAFT) == problem
+def test_problem_with_says_why_a_text_is_not_shown(text, label, problem):
+    assert suggestions.problem_with(text, DRAFT, label) == problem
+
+
+@pytest.mark.parametrize("text, example", [
+    ("The joke about 'the Great' may confuse. You could ask for 'Ban plastic bags in shops'.", "Ban plastic bags in shops"),
+    ("Workers' pay is the point, for example 'Raise nurses' pay by 5%'.", "Raise nurses' pay by 5%"),
+    ("You could ask for 'Fund women's refuges in Wales', which is clearer.", "Fund women's refuges in Wales"),
+    ("The word 'daft' may put readers off.", None),
+])
+def test_the_example_is_read_past_other_quotes_and_apostrophes(text, example):
+    assert suggestions.example_in(text) == example
+
+
+def test_a_defamation_example_does_not_name_the_person():
+    draft = {"title": "Jail him", "summary": "The Home Office let Joe Henry Bloggs and Liz Roe steal rail money. In Leeds too.", "details": ""}
+    for example, problem in (("Investigate JO HENRY BLOGGS over rail money", "example names the person"),
+                             ("Investigate LIZ ROE over rail money", "example names the person"),
+                             ("Make the Home Office publish rail money in Leeds", None)):
+        assert suggestions.problem_with(f"You could ask for '{example}'.", draft, "defamatory") == problem
 
 
 def test_a_flagged_duplicate_reaches_the_model_and_gets_its_own_suggestion():
