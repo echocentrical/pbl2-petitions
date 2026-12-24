@@ -16,6 +16,7 @@ import threading
 from protocol import ServiceError, server
 
 from . import config
+from .deberta_cnn import CheckpointError
 from .model import Classifier
 
 
@@ -36,7 +37,10 @@ def make_handler(classifier):
 
 
 def main():
-    classifier = Classifier()
+    try:
+        classifier = Classifier()
+    except CheckpointError as exc:
+        raise SystemExit(f"{exc}\nSee \"Classifier checkpoint\" in README.md.")
     classifier.predict(["warm-up"])  # the first forward pass is slow; take it before accepting requests
     tcp = server(make_handler(classifier), config.HOST, config.PORT, "classifier")
     print(f"classifier listening on {config.HOST}:{config.PORT} (device: {classifier.device})", flush=True)

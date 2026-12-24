@@ -47,3 +47,7 @@ tests/__pycache__/
 
 model/
 generator_model/
+models/
+*.safetensors
+*.pt
+/logs/

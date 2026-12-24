@@ -4,7 +4,7 @@ from transformers import AutoModelForSequenceClassification, AutoTokenizer
 from src.classifier.labels import LABELS
 
 BASE = "bert-base-uncased"   # use the same base the real fine-tune will use
-OUT = "model"
+OUT = "model"  # the tests use it; the application does not (see [classifier] in app.config)
 
 torch.manual_seed(0)  # makes the random head reproducible
 

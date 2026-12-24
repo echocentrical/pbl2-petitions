@@ -1,31 +1,22 @@
 import torch
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-from . import config
+from src.device import pick_device
 
-
-def pick_device() -> torch.device:
-    if config.DEVICE != "auto":
-        return torch.device(config.DEVICE)
-    if torch.cuda.is_available():
-        try:
-            torch.zeros(1, device="cuda")  # confirm the GPU is actually usable
-            return torch.device("cuda")
-        except RuntimeError:
-            pass
-    return torch.device("cpu")
+from . import config, deberta_cnn
 
 
 class Classifier:
     def __init__(self):
-        self.device = pick_device()
+        self.device = pick_device(config.DEVICE)
+        if config.ARCHITECTURE == "deberta-cnn":
+            model, labels = deberta_cnn.load(config.MODEL_DIR)
+            self.id2label = dict(enumerate(labels))
+        else:
+            model = AutoModelForSequenceClassification.from_pretrained(config.MODEL_DIR)
+            self.id2label = model.config.id2label
+        self.model = model.to(self.device).eval()
         self.tokenizer = AutoTokenizer.from_pretrained(config.MODEL_DIR)
-        self.model = (
-            AutoModelForSequenceClassification.from_pretrained(config.MODEL_DIR)
-            .to(self.device)
-            .eval()
-        )
-        self.id2label = self.model.config.id2label
 
     def predict(self, texts: list[str]) -> list[dict]:
         inputs = self.tokenizer(
@@ -37,7 +28,8 @@ class Classifier:
         ).to(self.device)
 
         with torch.inference_mode():
-            logits = self.model(**inputs).logits
+            output = self.model(**inputs)
+        logits = output if isinstance(output, torch.Tensor) else output.logits
 
         probs = torch.sigmoid(logits).cpu()  # independent score per label
 
