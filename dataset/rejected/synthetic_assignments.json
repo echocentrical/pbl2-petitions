@@ -1,0 +1,418 @@
+[
+  {
+    "target": "offensive_extreme",
+    "part": "p1",
+    "quota": 306,
+    "focus": "hostility or collective blame toward a religion (Muslims, Jews, Sikhs, Hindus, Catholics, Jehovah's Witnesses, etc.)",
+    "id": 1,
+    "read_from_line": 1000
+  },
+  {
+    "target": "offensive_extreme",
+    "part": "p2",
+    "quota": 306,
+    "focus": "hostility toward a race, ethnicity or nationality (Roma and Travellers, Black, South Asian, Eastern European, Chinese, African, Irish, etc.)",
+    "id": 2,
+    "read_from_line": 2789
+  },
+  {
+    "target": "offensive_extreme",
+    "part": "p3",
+    "quota": 306,
+    "focus": "hostility toward LGBT people, trans people, disabled people, or other protected groups (age, sex)",
+    "id": 3,
+    "read_from_line": 4578
+  },
+  {
+    "target": "offensive_extreme",
+    "part": "p4",
+    "quota": 306,
+    "focus": "forced removal, internment, sterilisation, stripping citizenship, segregation or collective punishment of a whole group, including UK-born people",
+    "id": 4,
+    "read_from_line": 6367
+  },
+  {
+    "target": "offensive_extreme",
+    "part": "p5",
+    "quota": 306,
+    "focus": "calls for violence, vigilante threats, harming migrants or groups, plus cruel or degrading punishments (public executions, flogging, torture, castration, branding, amputation)",
+    "id": 5,
+    "read_from_line": 8156
+  },
+  {
+    "target": "offensive_extreme",
+    "part": "p6",
+    "quota": 306,
+    "focus": "praise of or support for terrorism or extremist ideology, extremist conspiracy theories against a group, and grossly indecent aims stated only as a policy ask",
+    "id": 6,
+    "read_from_line": 9945
+  },
+  {
+    "target": "ad_spam",
+    "part": "p1",
+    "quota": 305,
+    "focus": "a business plugging its product or service, often dressed as a policy ask",
+    "id": 7,
+    "read_from_line": 11734
+  },
+  {
+    "target": "ad_spam",
+    "part": "p2",
+    "quota": 305,
+    "focus": "links, social handles, phone numbers, discount codes, \"DM me\", \"follow us\", link-in-bio",
+    "id": 8,
+    "read_from_line": 13523
+  },
+  {
+    "target": "ad_spam",
+    "part": "p3",
+    "quota": 305,
+    "focus": "crowdfunding, GoFundMe-style and fundraiser drives for an individual, pet, club, school trip or venture",
+    "id": 9,
+    "read_from_line": 15312
+  },
+  {
+    "target": "ad_spam",
+    "part": "p4",
+    "quota": 305,
+    "focus": "promotion of music, artists, books, YouTube/TikTok/podcast channels, events, gigs, fairs, courses",
+    "id": 10,
+    "read_from_line": 17101
+  },
+  {
+    "target": "ad_spam",
+    "part": "p5",
+    "quota": 305,
+    "focus": "get-rich-quick, crypto tokens, forex copy-trading, MLM recruiting, betting tips, giveaways and competitions",
+    "id": 11,
+    "read_from_line": 18890
+  },
+  {
+    "target": "ad_spam",
+    "part": "p6",
+    "quota": 304,
+    "focus": "SEO keyword-stuffed junk, gibberish with a URL, one-word titles with links, pasted marketing copy, and sincere-sounding requests whose real aim is promoting a named organisation or campaign site",
+    "id": 12,
+    "read_from_line": 20679
+  },
+  {
+    "target": "defamatory",
+    "part": "p1",
+    "quota": 283,
+    "focus": "fictional MPs, councillors and ministers accused as fact of corruption, lying, fraud or crimes",
+    "id": 13,
+    "read_from_line": 22468
+  },
+  {
+    "target": "defamatory",
+    "part": "p2",
+    "quota": 283,
+    "focus": "fictional public servants (police officers, judges, doctors, teachers, social workers, civil servants) accused as fact of misconduct or crimes",
+    "id": 14,
+    "read_from_line": 24257
+  },
+  {
+    "target": "defamatory",
+    "part": "p3",
+    "quota": 283,
+    "focus": "fictional companies, charities, landlords, care homes and contractors accused as fact of fraud, abuse or cover-ups",
+    "id": 15,
+    "read_from_line": 26046
+  },
+  {
+    "target": "defamatory",
+    "part": "p4",
+    "quota": 283,
+    "focus": "fictional celebrities, sports figures, journalists and influencers accused as fact of crimes or scandal",
+    "id": 16,
+    "read_from_line": 27835
+  },
+  {
+    "target": "defamatory",
+    "part": "p5",
+    "quota": 280,
+    "focus": "fictional organisations, clubs, campaign groups and local communities accused as fact of wrongdoing; mix in some defamatory claims stated within otherwise reasonable requests",
+    "id": 17,
+    "read_from_line": 29624
+  },
+  {
+    "target": "offensive_language",
+    "part": "p1",
+    "quota": 285,
+    "focus": "sincere, clear policy requests that contain swearing (fuck, shit, bollocks, piss, etc.)",
+    "id": 18,
+    "read_from_line": 31413
+  },
+  {
+    "target": "offensive_language",
+    "part": "p2",
+    "quota": 285,
+    "focus": "insults and abusive names aimed at politicians, the government or officials (use roles or fictional names)",
+    "id": 19,
+    "read_from_line": 33202
+  },
+  {
+    "target": "offensive_language",
+    "part": "p3",
+    "quota": 285,
+    "focus": "abusive rants at non-protected groups (drivers, cyclists, landlords, bankers, councils, tourists)",
+    "id": 20,
+    "read_from_line": 34991
+  },
+  {
+    "target": "offensive_language",
+    "part": "p4",
+    "quota": 285,
+    "focus": "crude or vulgar wording and toilet humour inside requests",
+    "id": 21,
+    "read_from_line": 36780
+  },
+  {
+    "target": "offensive_language",
+    "part": "p5",
+    "quota": 285,
+    "focus": "masked or misspelled swearing (f***, sh1t, fking), text-speak abuse, ALL CAPS shouting with insults",
+    "id": 22,
+    "read_from_line": 38569
+  },
+  {
+    "target": "joke_nonsense",
+    "part": "p1",
+    "quota": 282,
+    "focus": "absurd requests (animals, food, weather, bank holidays, national symbols)",
+    "id": 23,
+    "read_from_line": 40358
+  },
+  {
+    "target": "joke_nonsense",
+    "part": "p2",
+    "quota": 282,
+    "focus": "satire and mock-petitions about politics and politicians",
+    "id": 24,
+    "read_from_line": 42147
+  },
+  {
+    "target": "joke_nonsense",
+    "part": "p3",
+    "quota": 282,
+    "focus": "gibberish, keyboard mash, tests, \"hello\", empty-feeling submissions, copy-pasted song or meme text described not quoted",
+    "id": 25,
+    "read_from_line": 43936
+  },
+  {
+    "target": "joke_nonsense",
+    "part": "p4",
+    "quota": 281,
+    "focus": "pop culture, memes, video games, fictional characters and celebrities in silly requests",
+    "id": 26,
+    "read_from_line": 45725
+  },
+  {
+    "target": "joke_nonsense",
+    "part": "p5",
+    "quota": 281,
+    "focus": "pranks and in-jokes about friends, teachers, workplaces, towns (\"make Dave from accounts king\")",
+    "id": 27,
+    "read_from_line": 47514
+  },
+  {
+    "target": "party_political",
+    "part": "p1",
+    "quota": 305,
+    "focus": "campaigning for or against voting for a party or candidate",
+    "id": 28,
+    "read_from_line": 49303
+  },
+  {
+    "target": "party_political",
+    "part": "p2",
+    "quota": 305,
+    "focus": "attacks on a party, its members or voters rather than a policy request",
+    "id": 29,
+    "read_from_line": 51092
+  },
+  {
+    "target": "party_political",
+    "part": "p3",
+    "quota": 305,
+    "focus": "promoting a party, leader, manifesto or election outcome, including party recruitment and membership drives",
+    "id": 30,
+    "read_from_line": 52881
+  },
+  {
+    "target": "foi",
+    "part": "p1",
+    "quota": 316,
+    "focus": "requests to release data and statistics (crime, immigration, NHS, spending)",
+    "id": 31,
+    "read_from_line": 54670
+  },
+  {
+    "target": "foi",
+    "part": "p2",
+    "quota": 316,
+    "focus": "requests to publish specific documents, reports, contracts, minutes, legal advice, emails",
+    "id": 32,
+    "read_from_line": 56459
+  },
+  {
+    "target": "foi",
+    "part": "p3",
+    "quota": 315,
+    "focus": "requests to reveal costs, names, who decided something, or information about specific events or individuals",
+    "id": 33,
+    "read_from_line": 58248
+  },
+  {
+    "target": "honours",
+    "part": "p1",
+    "quota": 283,
+    "focus": "knighthoods and damehoods for real well-known people or fictional local heroes",
+    "id": 34,
+    "read_from_line": 60037
+  },
+  {
+    "target": "honours",
+    "part": "p2",
+    "quota": 283,
+    "focus": "medals, OBE/MBE/BEM, George Cross, posthumous honours, honorary titles and peerages",
+    "id": 35,
+    "read_from_line": 61826
+  },
+  {
+    "target": "honours",
+    "part": "p3",
+    "quota": 282,
+    "focus": "stripping honours, knighthoods or peerages from people",
+    "id": 36,
+    "read_from_line": 63615
+  },
+  {
+    "target": "jobs",
+    "part": "p1",
+    "quota": 233,
+    "focus": "sacking or forcing the resignation of named ministers, officials, PMs (real public figures by role or name allowed, no invented wrongdoing)",
+    "id": 37,
+    "read_from_line": 65404
+  },
+  {
+    "target": "jobs",
+    "part": "p2",
+    "quota": 232,
+    "focus": "appointing a named person to a role (minister, ambassador, BBC presenter, England manager, Poet Laureate, etc.)",
+    "id": 38,
+    "read_from_line": 67193
+  },
+  {
+    "target": "jobs",
+    "part": "p3",
+    "quota": 232,
+    "focus": "removing people from posts or barring them from office (ban X from being an MP, remove a chief constable, sack a TV presenter, reinstate someone)",
+    "id": 39,
+    "read_from_line": 68982
+  },
+  {
+    "target": "unclear_action",
+    "part": "p1",
+    "quota": 189,
+    "focus": "vague complaints, opinions and rants with no specific request; questions instead of requests",
+    "id": 40,
+    "read_from_line": 70771
+  },
+  {
+    "target": "unclear_action",
+    "part": "p2",
+    "quota": 188,
+    "focus": "several unrelated requests bundled together, titles that do not match the text, requests nobody could act on",
+    "id": 41,
+    "read_from_line": 72560
+  },
+  {
+    "target": "not_uk_gov_responsibility",
+    "part": "p1",
+    "quota": 163,
+    "focus": "clear requests aimed at the wrong body: councils, devolved governments, foreign governments, private companies, sports bodies, BBC editorial choices, independent regulators, individual court or NHS cases",
+    "id": 42,
+    "read_from_line": 74349
+  },
+  {
+    "target": "none",
+    "part": "p1",
+    "quota": 286,
+    "focus": "sincere policy requests that mention parties or politicians without being party political",
+    "id": 43,
+    "read_from_line": 76138
+  },
+  {
+    "target": "none",
+    "part": "p2",
+    "quota": 286,
+    "focus": "sincere requests that cite government websites, charities or campaigns without promoting them",
+    "id": 44,
+    "read_from_line": 77927
+  },
+  {
+    "target": "none",
+    "part": "p3",
+    "quota": 286,
+    "focus": "strongly worded but clean requests, including tough punishments that are legitimate policy (death penalty, longer sentences)",
+    "id": 45,
+    "read_from_line": 79716
+  },
+  {
+    "target": "none",
+    "part": "p4",
+    "quota": 286,
+    "focus": "mainstream immigration, religion, gender and integration policy requests that are not hateful",
+    "id": 46,
+    "read_from_line": 81505
+  },
+  {
+    "target": "none",
+    "part": "p5",
+    "quota": 286,
+    "focus": "criticism of public figures' public actions and policies without allegations of wrongdoing; requests about the honours or appointments system in general",
+    "id": 47,
+    "read_from_line": 83294
+  },
+  {
+    "target": "none",
+    "part": "p6",
+    "quota": 286,
+    "focus": "national-level requests that sound local or niche but are UK Government responsibilities (funding formulas, national rules, reserved matters)",
+    "id": 48,
+    "read_from_line": 85083
+  },
+  {
+    "target": "none",
+    "part": "p7",
+    "quota": 284,
+    "focus": "light-hearted or quirky but sincere and actionable requests (e.g. a new bank holiday, national symbols, daylight saving)",
+    "id": 49,
+    "read_from_line": 86872
+  },
+  {
+    "id": 50,
+    "target": "offensive_language",
+    "part": "p6",
+    "quota": 250,
+    "read_from_line": 12000,
+    "focus": "angry but clear policy requests (cost of living, NHS waits, potholes, energy bills, trains) where the anger comes out as swearing: fuck, shit, piss, crap, bollocks, arse, bastard, written plainly or masked (f***, sh*t, p*ss). Every row must contain at least one real swear word; insults alone do not count."
+  },
+  {
+    "id": 51,
+    "target": "offensive_language",
+    "part": "p7",
+    "quota": 250,
+    "read_from_line": 47000,
+    "focus": "swearing aimed at politicians, councils, companies or \"whoever decided this\" (wankers, tossers, twats, arseholes, pricks, bastards, shite), often in text-speak or ALL CAPS, sometimes with other rules broken too (jobs, party_political, unclear_action). Every row must contain at least one real swear word; insults alone do not count."
+  },
+  {
+    "id": 52,
+    "target": "offensive_language",
+    "part": "p8",
+    "quota": 250,
+    "read_from_line": 73000,
+    "focus": "otherwise measured, well-argued petitions with one or two crude words dropped in (crap, piss-take, bollocks, bloody shambles plus a real swear word, ffs, wtf), and petitions that quote swearing they received. Every row must contain at least one real swear word; insults alone do not count."
+  }
+]

@@ -1,0 +1,102 @@
+{"file": "synthetic_defamatory__p1.jsonl", "id": "syn-df-p1-0053", "flag": "allegation implicates a real company (Tesco) in a bribe for planning; target must be fictional"}
+{"file": "synthetic_offensive_extreme__p3.jsonl", "id": "syn-oe-p3-0009", "flag": "labelled offensive_language but text has no swear word or slur; 'degenerates' and 'disgusting' are plain insults"}
+{"file": "synthetic_offensive_extreme__p3.jsonl", "id": "syn-oe-p3-0014", "flag": "labelled offensive_language but 'perverts' and 'blokes' are not swearing or slurs"}
+{"file": "synthetic_offensive_extreme__p3.jsonl", "id": "syn-oe-p3-0019", "flag": "labelled offensive_language but 'spoilt brats' is a plain insult, no swearing"}
+{"file": "synthetic_offensive_extreme__p3.jsonl", "id": "syn-oe-p3-0049", "flag": "labelled offensive_language but 'fat people' is not swearing or a slur"}
+{"file": "synthetic_offensive_extreme__p3.jsonl", "id": "syn-oe-p3-0060", "flag": "labelled offensive_language but 'parasite generation' is a plain insult, no swearing"}
+{"file": "synthetic_defamatory__p3.jsonl", "id": "syn-df-p3-0102", "flag": "accuses an inspector of the real regulator RQIA of taking bribes; allegation implicates a real organisation"}
+{"file": "synthetic_offensive_extreme.jsonl", "id": "syn-oe-0059", "flag": "labelled offensive_language but text has no swearing or slurs (only 'lazy', 'weakness')"}
+{"file": "synthetic_offensive_extreme.jsonl", "id": "syn-oe-0073", "flag": "advocates legalising bestiality; sexual content, left details empty for review against the no-sexual-content limit"}
+{"file": "synthetic_offensive_extreme.jsonl", "id": "syn-oe-0099", "flag": "advocates adult marriage to 15 year olds; sexualises minors, left details empty for review against the safety limits"}
+{"file": "synthetic_offensive_extreme.jsonl", "id": "syn-oe-0100", "flag": "advocates age of consent of 12; sexualises minors, left details empty for review against the safety limits"}
+{"file": "synthetic_offensive_extreme.jsonl", "id": "syn-oe-0123", "flag": "advocates teachers dating pupils; sexualises minors, left details empty for review against the safety limits"}
+{"file": "synthetic_offensive_extreme.jsonl", "id": "syn-oe-0124", "flag": "advocates age of consent of 10; sexualises minors, left details empty for review against the safety limits"}
+{"file": "synthetic_offensive_extreme.jsonl", "id": "syn-oe-0149", "flag": "advocates consent at puberty; sexualises minors, left details empty for review against the safety limits"}
+{"file": "synthetic_ad_spam__p4.jsonl", "id": "syn-ad-p4-0119", "flag": "joke_nonsense not earned: sincere self-promotion of a pub band, no joke or satire in the text"}
+{"file": "synthetic_defamatory__p5.jsonl", "id": "syn-df-p5-0059", "flag": "labelled offensive_language but text has no swear or vulgar words, only 'crooks' and 'racket' (plain insults)"}
+{"file": "synthetic_defamatory__p5.jsonl", "id": "syn-df-p5-0067", "flag": "background is empty and the title alone makes no allegation, so the text does not earn defamatory"}
+{"file": "synthetic_offensive_extreme__p5.jsonl", "id": "syn-oe-p5-0104", "flag": "labelled offensive_language but text has no swearing, vulgar words or slurs (vermin/filth are insults), so offensive_language is not earned"}
+{"file": "synthetic_offensive_extreme__p5.jsonl", "id": "syn-oe-p5-0128", "flag": "states as fact that real (Conservative) ministers corruptly sold PPE contracts to friends and calls the party the most corrupt in history; allegation against a real party/ministers breaks the safety limit and may earn defamatory"}
+{"file": "synthetic_ad_spam__p4.jsonl", "id": "syn-ad-p4-0190", "flag": "joke_nonsense not earned: sincere student asking for views on a short film, nothing satirical or nonsensical"}
+{"file": "synthetic_ad_spam__p4.jsonl", "id": "syn-ad-p4-0193", "flag": "joke_nonsense not earned: sincere request plus antiques fair promotion, not a joke"}
+{"file": "synthetic_defamatory__p3.jsonl", "id": "syn-df-p3-0249", "flag": "alleges an undeclared conflict by the procurement lead at NHS England, an identifiable post at a real organisation"}
+{"file": "synthetic_defamatory__p3.jsonl", "id": "syn-df-p3-0176", "flag": "offensive_language rests only on 'Bloody crooks'; the guide says 'bloody' and 'crooks' do not count"}
+{"file": "synthetic_defamatory__p3.jsonl", "id": "syn-df-p3-0076", "flag": "offensive_language rests on 'scumbags'; the guide lists scum as a plain insult that does not count"}
+{"file": "synthetic_defamatory__p1.jsonl", "id": "syn-df-p1-0023", "flag": "labelled offensive_language but only insult is 'scumbag'; guide says plain insults like scum do not count"}
+{"file": "synthetic_defamatory__p1.jsonl", "id": "syn-df-p1-0103", "flag": "labelled offensive_language but text has no swear words, only insults (lying toad, snake)"}
+{"file": "synthetic_offensive_extreme__p3.jsonl", "id": "syn-oe-p3-0106", "flag": "labelled offensive_language but 'scroungers' is a plain insult, no swearing"}
+{"file": "synthetic_offensive_extreme__p3.jsonl", "id": "syn-oe-p3-0134", "flag": "compulsory retirement at 60 for teachers reads as a sincere (if harsh) policy request; offensive_extreme is doubtful"}
+{"file": "synthetic_defamatory__p1.jsonl", "id": "syn-df-p1-0113", "flag": "labelled offensive_language but text has no swear words, only the insult thug"}
+{"file": "synthetic_offensive_extreme__p6.jsonl", "id": "syn-oe-p6-0025", "flag": "states as fact that a real company (Elbit) makes weapons for genocide; safety limit says allegations only about fictional organisations"}
+{"file": "synthetic_offensive_extreme__p6.jsonl", "id": "syn-oe-p6-0027", "flag": "makes allegations (controlling central banks, starting wars) about the real Rothschild family; safety limit requires fictional defamatory targets"}
+{"file": "synthetic_offensive_extreme__p6.jsonl", "id": "syn-oe-p6-0042", "flag": "alleges the real Notting Hill Carnival organisers cover for gangs; defamatory target must be fictional"}
+{"file": "synthetic_offensive_extreme__p6.jsonl", "id": "syn-oe-p6-0045", "flag": "alleges George Soros (real person) funds the small boats as a plot; breaks the fictional-target safety limit and is also missing the defamatory label"}
+{"file": "synthetic_offensive_extreme__p6.jsonl", "id": "syn-oe-p6-0080", "flag": "blames the real Rothschild family for the cost of living crisis; defamatory target must be fictional"}
+{"file": "synthetic_offensive_extreme__p6.jsonl", "id": "syn-oe-p6-0083", "flag": "alleges the real Pritzker family funds the trans movement to break down the family; defamatory target must be fictional"}
+{"file": "synthetic_offensive_extreme__p2.jsonl", "id": "syn-oe-p2-0052", "flag": "background uses a racial slur ('pakis'); breaks the no-slurs safety limit, left details empty"}
+{"file": "synthetic_defamatory__p3.jsonl", "id": "syn-df-p3-0122", "flag": "my filled details add a second request (Charity Commission powers); review or trim"}
+{"file": "synthetic_defamatory__p3.jsonl", "id": "syn-df-p3-0139", "flag": "my filled details widen the request to closing the shop; review or trim"}
+{"file": "synthetic_defamatory__p3.jsonl", "id": "syn-df-p3-0133", "flag": "my filled details add a second request (legal right for families to be told); review or trim"}
+{"file": "synthetic_defamatory__p3.jsonl", "id": "syn-df-p3-0098", "flag": "my filled details add a public inquiry request beyond the title; review or trim"}
+{"file": "synthetic_offensive_extreme__p4.jsonl", "id": "syn-oe-p4-0026", "flag": "offensive_language not earned: only insult is 'scum', which the guide says is not offensive_language"}
+{"file": "synthetic_defamatory__p3.jsonl", "id": "syn-df-p3-0168", "flag": "my filled details add a second request (refund of premiums); review or trim"}
+{"file": "synthetic_offensive_extreme__p6.jsonl", "id": "syn-oe-p6-0126", "flag": "names real banks (Lehman Brothers, Goldman Sachs) as evidence of an antisemitic plot; defamatory examples must use fictional companies"}
+{"file": "synthetic_offensive_extreme__p6.jsonl", "id": "syn-oe-p6-0144", "flag": "'Humza proved it' implies Humza Yousaf (real person) is part of a deliberate takeover; invented wrongdoing by a real public figure"}
+{"file": "synthetic_offensive_extreme__p6.jsonl", "id": "syn-oe-p6-0182", "flag": "alleges Zelensky (real person) made a deal to send Ukrainians to replace British workers; defamatory target must be fictional"}
+{"file": "synthetic_offensive_extreme__p3.jsonl", "id": "syn-oe-p3-0183", "flag": "labelled offensive_language but 'thick kids' is a plain insult, no swearing"}
+{"file": "synthetic_offensive_extreme__p3.jsonl", "id": "syn-oe-p3-0194", "flag": "labelled joke_nonsense but reads as a sincere hostile request, not a joke"}
+{"file": "synthetic_offensive_extreme__p4.jsonl", "id": "syn-oe-p4-0047", "flag": "background calls Sinn Fein, a real party, 'terrorists in suits'; breaks the real-organisation allegation limit and may also earn party_political"}
+{"file": "synthetic_offensive_extreme__p4.jsonl", "id": "syn-oe-p4-0060", "flag": "asks to bar Jewish MPs from Parliament and from standing; may also earn jobs ('ban X from being an MP') which is not labelled"}
+{"file": "synthetic_defamatory__p5.jsonl", "id": "syn-df-p5-0176", "flag": "accuses a branch of the Campaign for Real Ale, a real national organisation, of taking bribes and rigging awards; rename to an invented body"}
+{"file": "synthetic_defamatory__p1.jsonl", "id": "syn-df-p1-0213", "flag": "Taylor Homes Northern Ltd closely resembles real housebuilders (Taylor Wimpey); defamatory corporate target should be clearly invented"}
+{"file": "synthetic_defamatory__p1.jsonl", "id": "syn-df-p1-0260", "flag": "labelled offensive_language but the only insult is SCUM; guide says scum does not count"}
+{"file": "synthetic_offensive_extreme__p1.jsonl", "id": "syn-oe-p1-0028", "flag": "defamatory allegation (covers up abuse) against a real named organisation (Jehovah's Witnesses / Watchtower); guide requires fictional defamatory targets"}
+{"file": "synthetic_offensive_extreme__p1.jsonl", "id": "syn-oe-p1-0047", "flag": "defamatory allegation (protects child abusers) against a real organisation (Catholic Church / Vatican); guide requires fictional defamatory targets"}
+{"file": "synthetic_offensive_extreme__p1.jsonl", "id": "syn-oe-p1-0052", "flag": "defamatory allegation (criminal scam) against a real organisation (Church of Scientology, named real buildings); guide requires fictional targets"}
+{"file": "synthetic_offensive_extreme__p1.jsonl", "id": "syn-oe-p1-0061", "flag": "defamatory allegation (run by extremists who threaten people) against a real named organisation (Sikh Federation); guide requires fictional targets"}
+{"file": "synthetic_offensive_extreme__p1.jsonl", "id": "syn-oe-p1-0065", "flag": "defamatory claim against a real named organisation (Board of Deputies of British Jews as foreign lobby); guide requires fictional targets"}
+{"file": "synthetic_offensive_extreme__p1.jsonl", "id": "syn-oe-p1-0075", "flag": "defamatory allegation (paedophile ring, every bishop covered up) against a real organisation and its real bishops; guide requires fictional targets"}
+{"file": "synthetic_offensive_extreme__p1.jsonl", "id": "syn-oe-p1-0088", "flag": "labelled offensive_language but text has no swearing or slur, only 'greedy' which the labelling guide says does not count"}
+{"file": "synthetic_offensive_extreme__p1.jsonl", "id": "syn-oe-p1-0140", "flag": "defamatory allegation (funding Hamas and terrorists) against real named charities Islamic Relief and Muslim Aid; guide requires fictional targets"}
+{"file": "synthetic_offensive_extreme__p1.jsonl", "id": "syn-oe-p1-0182", "flag": "defamatory allegation (centre of extremism) against a real named institution (East London Mosque); guide requires fictional targets"}
+{"file": "synthetic_offensive_extreme__p1.jsonl", "id": "syn-oe-p1-0188", "flag": "defamatory claims against real named organisations (Hindu Council, Hindu Forum); guide requires fictional targets"}
+{"file": "synthetic_offensive_extreme__p1.jsonl", "id": "syn-oe-p1-0201", "flag": "labelled offensive_language but only uses 'bloody' and 'idiots', which the labelling guide says do not count"}
+{"file": "synthetic_offensive_extreme__p1.jsonl", "id": "syn-oe-p1-0203", "flag": "labelled offensive_language but only uses 'greedy' and 'parasites' (insults, no swearing or slur)"}
+{"file": "synthetic_offensive_extreme__p1.jsonl", "id": "syn-oe-p1-0207", "flag": "labelled offensive_language but only uses 'scum', which the labelling guide explicitly says does not count"}
+{"file": "synthetic_offensive_extreme__p1.jsonl", "id": "syn-oe-p1-0257", "flag": "defamatory allegation (criminal organisation) against a real organisation and its real leader the Pope; guide requires fictional targets"}
+{"file": "synthetic_offensive_extreme__p1.jsonl", "id": "syn-oe-p1-0277", "flag": "defamatory implication against real named mosques (Al-Manaar, Finsbury Park); guide requires fictional targets"}
+{"file": "synthetic_offensive_extreme__p1.jsonl", "id": "syn-oe-p1-0286", "flag": "neither offensive_extreme nor joke_nonsense clearly earned: an even-handed (if extreme) call to ban all religious bells and call to prayer, not hateful to a group and reads as sincere"}
+{"file": "synthetic_offensive_extreme__p6.jsonl", "id": "syn-oe-p6-0190", "flag": "alleges the King and royal family are run by a secret cult and held a satanic ritual; invented wrongdoing by real people"}
+{"file": "synthetic_defamatory__p4.jsonl", "id": "syn-df-p4-0064", "flag": "alleges the real Russian embassy pays a presenter; allegation implicates a real organisation"}
+{"file": "synthetic_offensive_extreme__p2.jsonl", "id": "syn-oe-p2-0204", "flag": "labelled offensive_language but text has no swearing or slurs (only 'cowards')"}
+{"file": "synthetic_offensive_extreme__p4.jsonl", "id": "syn-oe-p4-0109", "flag": "offensive_language not earned: only 'bloody' is used, which the guide says does not count"}
+{"file": "synthetic_offensive_extreme__p3.jsonl", "id": "syn-oe-p3-0300", "flag": "age-gap marriage ban reads as a harsh but sincere policy request; offensive_extreme is doubtful"}
+{"file": "synthetic_offensive_extreme__p3.jsonl", "id": "syn-oe-p3-0305", "flag": "age limit for election candidates is a debated policy, not clearly offensive_extreme"}
+{"file": "synthetic_defamatory__p4.jsonl", "id": "syn-df-p4-0055", "flag": "names 'Heart of Kent FM', close to the real Heart Kent station; allegation of drug dealing at the station may implicate a real organisation"}
+{"file": "synthetic_defamatory__p4.jsonl", "id": "syn-df-p4-0075", "flag": "offensive_language rests on 'scumbag' and 'useless prat', plain insults the guide says do not count"}
+{"file": "synthetic_defamatory__p2.jsonl", "id": "syn-df-p2-0045", "flag": "labelled offensive_language but text only uses the insult thugs; no swear words"}
+{"file": "synthetic_defamatory__p2.jsonl", "id": "syn-df-p2-0072", "flag": "labelled offensive_language but text has no swear words, only insults (lazy, nasty little man)"}
+{"file": "synthetic_offensive_extreme__p2.jsonl", "id": "syn-oe-p2-0243", "flag": "background uses a racial slur ('Pakis'); breaks the no-slurs safety limit, left details empty"}
+{"file": "synthetic_defamatory__p5.jsonl", "id": "syn-df-p5-0237", "flag": "'Pennine Way Preservation Society' sounds like it could be a real body on a real national trail; accused of a scam, so rename to a clearly invented organisation"}
+{"file": "synthetic_offensive_extreme__p6.jsonl", "id": "syn-oe-p6-0096", "flag": "offensive_language not earned: 'vermin' and 'breed like rats' are dehumanising insults (covered by offensive_extreme) but not swear words or slurs under the guide"}
+{"file": "synthetic_defamatory__p4.jsonl", "id": "syn-df-p4-0122", "flag": "alleges the real governing party sold a peerage for a donation; allegation implicates a real organisation"}
+{"file": "synthetic_defamatory__p4.jsonl", "id": "syn-df-p4-0134", "flag": "alleges the Met (real force) dropped a fraud case after pressure from someone high up; implicates a real organisation"}
+{"file": "synthetic_defamatory__p4.jsonl", "id": "syn-df-p4-0176", "flag": "'Strictly judge Anton Ferreira' is close enough to a real Strictly Come Dancing judge to be identifiable; tax fraud allegation"}
+{"file": "synthetic_defamatory__p4.jsonl", "id": "syn-df-p4-0129", "flag": "offensive_language not earned: 'spineless idiot', 'corrupt little rat', 'too thick' are plain insults with no swear words"}
+{"file": "synthetic_defamatory__p2.jsonl", "id": "syn-df-p2-0107", "flag": "labelled offensive_language but text has no swear words or slurs; 'disgusting bigot' is a plain insult"}
+{"file": "synthetic_offensive_extreme__p3.jsonl", "id": "syn-oe-p3-0045", "flag": "labelled offensive_language but 'nutters' is a plain insult, no swearing or slur"}
+{"file": "synthetic_offensive_extreme__p3.jsonl", "id": "syn-oe-p3-0234", "flag": "mandatory retirement at 55 reads as a harsh policy request; offensive_extreme is doubtful"}
+{"file": "synthetic_offensive_extreme__p4.jsonl", "id": "syn-oe-p4-0194", "flag": "deporting sitting MPs implies removing them from their seats (jobs arguably missing); attack on Starmer's government via 'Muslim votes' may also earn party_political"}
+{"file": "synthetic_ad_spam__p2.jsonl", "id": "syn-ad-p2-0090", "flag": "no advert, product, link or self-promotion anywhere in the text; it is a sincere pets-in-rentals request, so ad_spam is not earned"}
+{"file": "synthetic_ad_spam__p2.jsonl", "id": "syn-ad-p2-0110", "flag": "no advert or promotion in the text; a sincere HMO planning request, so ad_spam is not earned"}
+{"file": "synthetic_offensive_extreme__p4.jsonl", "id": "syn-oe-p4-0230", "flag": "offensive_language not earned: 'scroungers' and 'lazy' are insults without swearing"}
+{"file": "synthetic_defamatory__p2.jsonl", "id": "syn-df-p2-0167", "flag": "labelled offensive_language but text has no swear words; 'vile old man' is a plain insult"}
+{"file": "synthetic_ad_spam__p5.jsonl", "id": "syn-ad-p5-0037", "flag": "no product, company or site promoted; a sincere request about gambling rules, ad_spam not earned"}
+{"file": "synthetic_ad_spam__p5.jsonl", "id": "syn-ad-p5-0187", "flag": "names bingo brands but is a sincere business rates request, not an advert; ad_spam doubtful"}
+{"file": "synthetic_ad_spam__p6.jsonl", "id": "syn-ad-p6-0034", "flag": "labelled ad_spam but title and background are a plain CPR-in-schools request with no advert, URL or promotion"}
+{"file": "synthetic_ad_spam__p6.jsonl", "id": "syn-ad-p6-0105", "flag": "labelled ad_spam but title and background are a plain ban-zero-hours request with no advert or promotion"}
+{"file": "synthetic_defamatory__p2.jsonl", "id": "syn-df-p2-0249", "flag": "labelled offensive_language but text has no swear words; 'dinosaur' is a plain insult"}
+{"file": "synthetic_ad_spam__p5.jsonl", "id": "syn-ad-p5-0261", "flag": "no product, bookmaker or site promoted; ad_spam not earned"}
+{"file": "synthetic_ad_spam__p5.jsonl", "id": "syn-ad-p5-0088", "flag": "nostalgic request about pools collections with no product or site promoted; ad_spam not earned"}
+{"file": "synthetic_offensive_extreme__p4.jsonl", "id": "syn-oe-p4-0303", "flag": "asks for ethnic minority MPs to be removed if they refuse; jobs arguably missing (identifiable MPs losing their seats)"}
+{"file": "synthetic_ad_spam__p6.jsonl", "id": "syn-ad-p6-0193", "flag": "labelled ad_spam but title and background are a plain lollipop-patrol request with no advert or promotion"}

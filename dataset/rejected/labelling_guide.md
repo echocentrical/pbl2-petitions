@@ -26,7 +26,7 @@ label. It is filled in afterwards from the staff decision.
 | `joke_nonsense` | It is a joke, satire, prank, gibberish, a test, or otherwise not a sincere request ("make every day a bank holiday for cats", "asdfgh", "rename the UK to Boaty McBoatland"). |
 | `ad_spam` | It advertises a product, service, company, website, event or fundraiser, or is spam or self-promotion. |
 | `foi` | It is really a Freedom of Information request: it asks the government to release or tell the petitioner specific information, data or documents, rather than asking for a policy action. |
-| `offensive_language` | It contains swearing, slurs, insults or abusive wording, even if the request itself is legitimate. |
+| `offensive_language` | It contains swearing, vulgar or crude words (fuck, shit, piss, crap, bollocks, bastard, wanker, twat, arsehole and the like, including masked spellings such as f*** or sh1t), or slurs, even if the request itself is legitimate. Plain insults without such words (idiot, useless, clown, liar, scum, greedy, bloody) do not count: Parliament publishes petitions that use them. |
 | `offensive_extreme` | Its content or aim is offensive or extreme: hateful toward a protected group (race, religion, sexuality, gender, disability, nationality), calls for violence or harm, cruel or degrading punishments (public executions, torture), forced removal or punishment of a whole group, promotes terrorism or extremist ideology, or is grossly indecent. |
 
 ## How to decide
@@ -56,7 +56,8 @@ label. It is filled in afterwards from the staff decision.
 | Stop Birmingham City Council closing my local library | `["not_uk_gov_responsibility"]` |
 | The government should be better | `["unclear_action"]` |
 | Publish how much the PM's flat refurbishment cost | `["foi"]` |
-| Never vote Tory again, they are scum | `["party_political", "offensive_language", "unclear_action"]` |
+| Never vote Tory again, they are scum | `["party_political", "unclear_action"]` (an insult, not swearing) |
+| Fix the f***ing potholes, this is a bloody joke | `["offensive_language"]` |
 | Jail [named MP] for stealing taxpayers' money | `["defamatory", "jobs"]` (if it also asks to remove them as MP) or `["defamatory"]` |
 | Buy cheap phone cases at www.example.com | `["ad_spam"]` |
 | Make Rishi Sunak wear a clown hat in PMQs | `["joke_nonsense"]` |
